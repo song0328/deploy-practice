@@ -15,6 +15,9 @@
     { "source": "/enk-market", "destination": "/api/enter?app=enk-market" },
     { "source": "/enk-market/", "destination": "/api/enter?app=enk-market" },
     { "source": "/enk-market/:path*", "destination": "/api/enter?app=enk-market&p=:path*" },
+    { "source": "/esg-company", "destination": "/api/enter?app=esg-company" },
+    { "source": "/esg-company/", "destination": "/api/enter?app=esg-company" },
+    { "source": "/esg-company/:path*", "destination": "/api/enter?app=esg-company&p=:path*" },
     { "source": "/class-admin", "destination": "/api/admin" },
     { "source": "/class-admin/", "destination": "/api/admin" }
   ]

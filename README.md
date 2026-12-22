@@ -14,6 +14,7 @@ GitHub에 파일을 올리면 Vercel이 자동으로 배포하기 때문에, **�
 | `api/_private/playcity-standalone/` | https://deploy-practice-wine.vercel.app/playcity-standalone.html | 스마트 놀이도시 한 파일 버전 |
 | `jangnal/` | https://deploy-practice-wine.vercel.app/jangnal/ | 청도 장날 놀이도시 — 청도교육지원청 창업교실 4차시 장사 게임 (입장 코드 없이 열림) |
 | `enk-market/` | https://deploy-practice-wine.vercel.app/enk-market/ | ENK 창업마켓시티 — 수업 코드로 입장 (게임 파일은 api/_private/enk-market/, 코드는 /class-admin 에서 발급) |
+| `api/_private/esg-company/` | https://deploy-practice-wine.vercel.app/esg-company/ | 20년 회사 (ESG, ML 제철) — 4명 한 팀·태블릿 1대, 수업 코드로 입장 (원본은 `song0328/eco-city-games`의 `games/esg-company/`, 코드는 /class-admin 에서 「20년 회사 (ESG)」를 골라 발급) |
 | `vercel.json` | | 주소 연결(rewrites)과 배포 설정 |
 
 나머지(`index.html`)도 확실하지 않으면 그대로 두세요.
@@ -64,6 +65,7 @@ GitHub에 파일을 올리면 Vercel이 자동으로 배포하기 때문에, **�
 
 - AI 윤리 놀이도시 → `api/_private/ai-ethics-city/index.html`
 - 스마트 놀이도시 → `api/_private/playcity/` (여러 파일), 한 파일 버전은 `api/_private/playcity-standalone/index.html`
+- 20년 회사 → `api/_private/esg-company/` (여러 파일: `index.html`·`css/`·`js/`·`story/*.mjs`·`fonts/`·`vendor/`). 원본 `games/esg-company/`에서 같은 이름으로 복사 (`tests/`·`tools/`·`mockups/`·`story/check-ch1.mjs`는 안 올림)
 - GitHub에서 해당 폴더로 들어가 Add file → Upload files → 같은 이름으로 올리고 Commit
 - `api/_private/_ui/` 는 코드 입력 화면(`gate.html`), 관리 화면(`admin.html`), 따숨교육 안내 화면(`splash.html`)입니다. 안내 화면은 게임 파일을 고치지 않고 내보낼 때 끼워 넣습니다.
 

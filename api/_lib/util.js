@@ -11,11 +11,13 @@ const APPS = {
   'playcity':            { title: '스마트 놀이도시',  grant: 'playcity',       dir: 'playcity',       mount: true },
   'playcity-standalone': { title: '스마트 놀이도시',  grant: 'playcity',       dir: 'playcity-standalone', mount: false },
   'enk-market':          { title: 'ENK 창업마켓시티', grant: 'enk-market',     dir: 'enk-market',     mount: true },
+  'esg-company':         { title: '20년 회사 — ML 제철', grant: 'esg-company', dir: 'esg-company',    mount: true },
 };
 const GRANTS = {
   'ai-ethics-city': 'AI 윤리 놀이도시',
   'playcity': '스마트 놀이도시',
   'enk-market': 'ENK 창업마켓시티',
+  'esg-company': '20년 회사 (ESG)',
 };
 
 /* ── 비밀값 ─────────────────────────────────────────────── */

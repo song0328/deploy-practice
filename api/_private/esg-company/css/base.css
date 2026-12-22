@@ -1,0 +1,48 @@
+/* 20년 회사 — 시안 공통 (글꼴·색·초기화) */
+@font-face { font-family: 'Noto Sans KR'; font-weight: 400; font-display: block; src: url('../fonts/NotoSansKR-400.woff2') format('woff2'); }
+@font-face { font-family: 'Noto Sans KR'; font-weight: 500; font-display: block; src: url('../fonts/NotoSansKR-500.woff2') format('woff2'); }
+@font-face { font-family: 'Noto Sans KR'; font-weight: 700; font-display: block; src: url('../fonts/NotoSansKR-700.woff2') format('woff2'); }
+@font-face { font-family: 'Noto Serif KR'; font-weight: 700; font-display: block; src: url('../fonts/NotoSerifKR-700.woff2') format('woff2'); }
+@font-face { font-family: 'Noto Serif KR'; font-weight: 900; font-display: block; src: url('../fonts/NotoSerifKR-900.woff2') format('woff2'); }
+
+:root {
+  --sans: 'Noto Sans KR', system-ui, sans-serif;
+  --serif: 'Noto Serif KR', serif;
+
+  /* 먹과 종이 */
+  --ink: #23201B;
+  --ink-2: #4A453D;
+  --ink-3: #7A7367;
+  --paper: #F3EBDC;
+
+  /* 팀 색 — 대표 먹+금 / 환경 초록 / 인사 주황 / 재무 파랑 */
+  --ceo: #2A2622;  --ceo-gold: #B08A3E;
+  --env: #2F6A4B;  --env-deep: #1F4B35;  --env-ink: #2B6447;
+  --hr: #BF5F2C;
+  --fin: #2D5179;
+
+  /* 지표 색 (팀 색과 같은 계열) */
+  --m-money: #3A6491;
+  --m-env: #3F7F59;
+  --m-people: #C66B36;
+  --m-trust: #B08A3E;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: var(--sans);
+  color: var(--ink);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none; -webkit-user-select: none;
+}
+canvas.stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

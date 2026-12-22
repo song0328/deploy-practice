@@ -1,0 +1,134 @@
+/* 20년 회사 — 게임 화면 (2단계: 걷기). 1단계에서 고른 ①A 따뜻한 종이 톤
+   글자는 장소 이름뿐. 누를 곳은 모양으로 알린다 */
+:root {
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --cream: #F3EBDC;
+  --cream-a: rgba(243, 235, 220, .9);
+  --seal: #B4523A;
+  --line: rgba(35, 32, 27, .34);
+  --shadow: 0 2px 10px rgba(35, 28, 18, .22);
+  --map-w: 220px; --map-h: 164px; --btn: 54px; --jump: 104px;
+}
+body { background: #E6D7BE; touch-action: none; overscroll-behavior: none; }
+canvas.stage { touch-action: none; cursor: grab; }
+body.walking canvas.stage { cursor: crosshair; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+/* ── 장소 이름표: 명패처럼 위아래 두 줄 ── */
+#placeTag {
+  position: fixed; left: 50%; top: calc(18px + var(--safe-t)); z-index: 20;
+  transform: translate(-50%, -10px); opacity: 0; pointer-events: none;
+  transition: opacity .35s ease, transform .35s ease;
+  padding: 9px 22px 10px;
+  background: var(--cream-a);
+  border-top: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink);
+  box-shadow: inset 0 3px 0 -1.5px var(--cream), inset 0 4px 0 -1.5px rgba(35, 32, 27, .55),
+              inset 0 -3px 0 -1.5px var(--cream), inset 0 -4px 0 -1.5px rgba(35, 32, 27, .55), var(--shadow);
+  font-family: var(--serif); font-weight: 700; font-size: 21px; line-height: 1.3; letter-spacing: .06em;
+  color: var(--ink); white-space: nowrap;
+}
+#placeTag.on { opacity: 1; transform: translate(-50%, 0); }
+#placeName { display: block; text-align: center; }
+/* 지금 거기서 눈에 보이는 것 한 줄: 이름보다 작은 고딕, 길면 두 줄까지 */
+#placeFact {
+  display: block; margin: 5px auto 0; max-width: min(30em, calc(100vw - var(--map-w) - 80px));
+  font-family: var(--sans); font-weight: 500; font-size: 15px; line-height: 1.45; letter-spacing: 0;
+  color: rgba(35, 32, 27, .84); white-space: normal; text-align: center; word-break: keep-all;
+}
+#placeFact:empty { display: none; }
+body:not(.walking) #placeTag { opacity: 0; }
+
+/* ── 가운데 점 ── */
+#crosshair {
+  position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; z-index: 12;
+  border-radius: 50%; background: var(--cream); box-shadow: 0 0 0 1.2px rgba(35, 32, 27, .7); pointer-events: none;
+}
+
+/* ── 떠다니는 조이스틱 ── */
+#joy {
+  position: fixed; z-index: 29; width: var(--joy, 132px); height: var(--joy, 132px);
+  transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+  background: rgba(35, 32, 27, .16); border: 2px solid rgba(243, 235, 220, .75);
+  box-shadow: 0 0 0 1px rgba(35, 32, 27, .18);
+  transition: border-color .15s, background .15s;
+}
+#joy i {
+  position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; border-radius: 50%;
+  background: var(--cream-a); box-shadow: 0 3px 10px rgba(35, 28, 18, .32), inset 0 0 0 1.5px rgba(35, 32, 27, .22);
+  transform: translate(-50%, -50%);
+}
+#joy.run { border-color: var(--ceo-gold); background: rgba(176, 138, 62, .2); }
+#joy.run i { background: #E9D7AC; }
+
+/* ── 오른쪽 위: 작은 지도 + 조망 전환 ── */
+#hud {
+  position: fixed; right: calc(14px + var(--safe-r)); top: calc(14px + var(--safe-t)); z-index: 25;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+}
+#miniMap {
+  display: block; width: var(--map-w); height: var(--map-h);
+  background: var(--cream); border-radius: 3px; cursor: zoom-in; touch-action: none;
+  box-shadow: 0 0 0 1.5px var(--line), 0 0 0 5px var(--cream-a), 0 0 0 6px rgba(35, 32, 27, .2), var(--shadow);
+}
+#viewBtn {
+  width: var(--btn); height: var(--btn); border-radius: 50%;
+  display: grid; place-items: center; margin-top: 4px;
+  background: var(--cream-a); color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--line), var(--shadow);
+  transition: transform .12s ease, background .15s;
+}
+#viewBtn svg { width: 56%; height: 56%; display: block; }
+#viewBtn:active { transform: scale(.94); background: #E7DCC6; }
+body.walking #viewBtn .i-walk, body:not(.walking) #viewBtn .i-orbit { display: none; }
+
+/* ── 점프 ── */
+#jumpBtn {
+  position: fixed; right: calc(30px + var(--safe-r)); bottom: calc(38px + var(--safe-b)); z-index: 30;
+  width: var(--jump); height: var(--jump); border-radius: 50%;
+  display: grid; place-items: center; touch-action: none;
+  background: rgba(243, 235, 220, .78); color: var(--ink);
+  box-shadow: inset 0 0 0 2px rgba(35, 32, 27, .28), var(--shadow);
+  transition: transform .08s ease, background .12s;
+}
+#jumpBtn svg { width: 46%; height: 46%; }
+#jumpBtn:active { transform: scale(.93); background: rgba(233, 215, 172, .9); }
+#jumpBtn[hidden], #joy[hidden], #crosshair[hidden], #mapLayer[hidden] { display: none; }
+
+/* ── 펼친 지도 ── */
+#mapLayer {
+  position: fixed; inset: 0; z-index: 40;
+  display: grid; place-items: center;
+  background: rgba(35, 32, 27, .42);
+  animation: fadeIn .2s ease;
+}
+.mapCard {
+  padding: 10px; background: var(--cream);
+  box-shadow: 0 0 0 1px rgba(35, 32, 27, .3), 0 12px 40px rgba(35, 28, 18, .35);
+  animation: rise .24s ease;
+}
+#bigMap {
+  display: block; touch-action: none; cursor: crosshair;
+  width: min(calc(100vw - 48px), calc((100vh - 64px) * var(--map-ratio, 1)));
+  aspect-ratio: var(--map-ratio, 1);
+  outline: 1.5px solid var(--line);
+}
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes rise { from { transform: translateY(10px) scale(.98); opacity: 0; } }
+
+/* ── 기기별 크기 ── */
+body.dev-tablet { --map-w: 216px; --map-h: 160px; --btn: 62px; --jump: 118px; }
+body.dev-tablet #joy i { width: 74px; height: 74px; }
+body.dev-tablet #placeTag { font-size: 23px; }
+body.dev-tablet #placeFact { font-size: 16px; }
+body.dev-phone { --map-w: 132px; --map-h: 108px; --btn: 52px; --jump: 96px; }
+body.dev-phone #joy i { width: 52px; height: 52px; }
+body.dev-phone #hud { right: calc(10px + var(--safe-r)); top: calc(10px + var(--safe-t)); }
+body.dev-phone #jumpBtn { right: calc(22px + var(--safe-r)); bottom: calc(34px + var(--safe-b)); }
+/* 폰: 위 가운데는 지도와 겹치고 아래는 왼손 자리라, 왼쪽 위에 둔다 */
+body.dev-phone #placeTag { left: calc(12px + var(--safe-l)); top: calc(14px + var(--safe-t)); font-size: 17px; padding: 8px 16px 9px; transform: translate(0, -10px); }
+body.dev-phone #placeTag.on { transform: translate(0, 0); }
+body.dev-phone #placeFact { font-size: 13px; margin-top: 3px; text-align: left; margin-left: 0; max-width: calc(100vw - var(--map-w) - 60px); }
+body.dev-phone #placeName { text-align: left; }
