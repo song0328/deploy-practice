@@ -76,7 +76,8 @@ const TOUR = C1.TOUR;
 /** 글 속 곧은 따옴표 "…" 를 둥근 따옴표 “…” 로 (서류 글씨답게) */
 export const curly = (s) => String(s).replace(/"([^"]*)"/g, '“$1”');
 /** 문장마다 한 덩어리(좁은 화면에서 문장 사이에서만 줄이 넘어가게) */
-const sentences = (s) => String(s).split(/(?<=[.?!])\s+/).map((x) => `<span class="sent">${esc(x)}</span>`).join(' ');
+// 뒤돌아보기 정규식(?<=)은 iPadOS 16.4 미만에서 파일 전체가 안 읽혀 빈 화면이 된다 — 쓰지 않는다
+const sentences = (s) => String(s).replace(/([.?!])\s+/g, '$1\n').split('\n').map((x) => `<span class="sent">${esc(x)}</span>`).join(' ');
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ARROW = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11.5 5.5 16 10l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
 const nextBtn = (cls = '') => `<button class="next ${cls}" type="button"><span>다음</span>${ARROW}</button>`;
@@ -566,9 +567,8 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
     if (!el) return;
     el.style.removeProperty('--fit');
     if (!matchMedia('(min-aspect-ratio: 1/1)').matches) return;
-    const base = matchMedia('(max-height: 700px)').matches ? 0.88 : 1;   // 낮은 가로 화면은 원래 0.88배
-    const k = Math.max(0.8, Math.min(base, (innerHeight - 20) / el.offsetHeight));
-    if (k < base - 0.001) el.style.setProperty('--fit', k.toFixed(3));
+    const k = Math.max(0.8, Math.min(1, (innerHeight - 16) / el.offsetHeight));
+    el.style.setProperty('--fit', k.toFixed(3));   // 낮은 화면은 css 기본이 0.88배라 1배도 적어 둔다
   }
   function go(i) {
     i = reachable(i, S.picks);
@@ -1397,7 +1397,7 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
     const C = CHAPTERS[st.ch], L = C.cases || [];
     if (!L.length) { advance(); return; }
     setScene('title', () => [0.5, 0.5]);
-    const mark = (S.cases[st.ch] ||= L.map(() => 0));
+    const mark = (S.cases[st.ch] = S.cases[st.ch] || L.map(() => 0));
     const all = () => mark.every((m) => m === 2);
     const nextC = CHAPTERS[st.ch + 1];
     const cards = L.map((x, i) => `

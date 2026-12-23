@@ -1306,3 +1306,27 @@ body:not(.scene-walk) #joy, body:not(.scene-walk) #jumpBtn, body:not(.scene-walk
   .scr-advise.talked .sheets { justify-content: flex-end; }
   .scr-advise .talk-again { top: calc(12px + env(safe-area-inset-top)); right: 60px; }
 }
+
+/* ═══════════ 태블릿 브라우저 높이 (2026-12-23) ═══════════
+   아이패드·갤럭시탭은 주소창 때문에 높이가 680~750px. 서류를 0.8배로 줄이면 글자가 11px이 되고 갤럭시탭에선 위아래가 잘렸다
+   → 폭을 조금 넓혀 줄바꿈을 줄이고 빈 자리를 줄여서 덜 줄인다 (줄이는 건 js/story.js fitDoc) */
+@media (min-aspect-ratio: 1/1) and (max-height: 800px) {
+  .meters { width: min(452px, calc(100vw - 668px)); }
+  .idp { left: -84px; margin-top: -14px; }
+  .scr-decide .sheets, .scr-advise .doc { width: 600px; right: 24px; }
+  .doc-in, .scr-advise .doc-in { padding: 16px 32px 14px; }
+  .doc-head { padding-bottom: 6px; }
+  .doc-title, .scr-advise .doc-title { font-size: 23px; padding: 6px 0 5px; }
+  .subj, .scr-advise .subj { margin-bottom: 8px; }
+  .cash-bank.mini { margin-top: 8px; padding: 5px 12px; }
+  .keep.in-ask { margin-top: 8px; padding: 6px 12px 7px; }
+  .keep.in-ask .kp-d { margin-top: 3px; line-height: 1.45; }
+  .ask { margin-top: 8px; margin-bottom: 0; }
+  .opts, .scr-advise .opts { margin-top: 6px; }
+  .opt-b, .scr-advise .opt-b { padding: 6px 0; }
+  .opt .txt strong { line-height: 1.4; }
+  .opt .txt small, .fx-i { font-size: 14px; line-height: 1.5; }
+  .sign { margin-top: 6px; }
+  .kyul-cell { height: 80px; }
+  .kyul { width: 96px; }
+}
