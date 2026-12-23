@@ -5,13 +5,14 @@ const crypto = require('crypto');
 
 const KST_MS = 9 * 3600 * 1000;
 
-/* 입장 대상 목록. key = 주소에 쓰이는 이름, grant = 코드에 "허용"으로 저장되는 이름 */
+/* 입장 대상 목록. key = 주소에 쓰이는 이름, grant = 코드에 "허용"으로 저장되는 이름
+   base = 주소 끝에 / 가 없어도 css·js를 찾게 enter.js 가 index.html 에 넣는 기준 주소 (여러 파일로 된 게임에 필요) */
 const APPS = {
   'ai-ethics-city':      { title: 'AI 윤리 놀이도시', grant: 'ai-ethics-city', dir: 'ai-ethics-city', mount: true },
   'playcity':            { title: '스마트 놀이도시',  grant: 'playcity',       dir: 'playcity',       mount: true },
   'playcity-standalone': { title: '스마트 놀이도시',  grant: 'playcity',       dir: 'playcity-standalone', mount: false },
   'enk-market':          { title: 'ENK 창업마켓시티', grant: 'enk-market',     dir: 'enk-market',     mount: true },
-  'esg-company':         { title: '20년 회사 — ML 제철', grant: 'esg-company', dir: 'esg-company',    mount: true },
+  'esg-company':         { title: '20년 회사 — ML 제철', grant: 'esg-company', dir: 'esg-company',    mount: true, base: '/esg-company/' },
 };
 const GRANTS = {
   'ai-ethics-city': 'AI 윤리 놀이도시',

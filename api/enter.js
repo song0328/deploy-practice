@@ -80,7 +80,8 @@ function resolveFile(app, rel) {
 const fileCache = new Map();
 /* 게임 첫 화면(index.html)에는 따숨교육 저작권 안내 화면을 끼워 넣는다 (게임 파일 자체는 고치지 않는다) */
 function withSplash(buf, app) {
-  const html = buf.toString('utf8');
+  let html = buf.toString('utf8');
+  if (app.base && !/<base\b/i.test(html)) html = html.replace(/<head[^>]*>/i, m => `${m}\n<base href="${app.base}">`);
   const i = html.lastIndexOf('</body>');
   if (i < 0) return buf;                       // phone.html 처럼 본문이 없는 이동용 파일은 그대로
   const splash = SPLASH_HTML.replace('{{TITLE}}', esc(app.title));
