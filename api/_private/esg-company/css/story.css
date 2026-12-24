@@ -1460,15 +1460,11 @@ body:not(.scene-walk) #joy, body:not(.scene-walk) #jumpBtn, body:not(.scene-walk
 .jl-step strong { min-width: 46px; text-align: center; }
 .jl-step button { width: 44px; height: 44px; padding: 0; border: 1.5px solid var(--print); border-radius: 2px; background: #FBF7EE; color: var(--ink); font-size: 24px; font-weight: 700; line-height: 1; cursor: pointer; touch-action: manipulation; }
 .jl-step button:disabled { opacity: .35; }
-.jl-left { align-self: stretch; margin-top: 8px; font-size: 16px; font-weight: 500; color: var(--ink); text-align: center; }
-.jl-duel { margin-top: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.jl-duel .jl-act { margin-top: 0; padding: 0 16px; }
-.jl-res > .jl-act, .jl-res > .jl-done, .jl-duel { margin-top: auto; }
+.jl-res > .jl-act, .jl-res > .jl-done { margin-top: auto; }
 .jl-res .jl-todo { margin-bottom: 0; }
 .sg-jelly { display: flex; align-items: center; justify-content: flex-start; gap: 8px; font-weight: 700; }
 .sg-jelly .jb { width: 22px; height: 22px; }
-@media (min-aspect-ratio: 1/1) and (max-height: 800px) { .jl-left { margin-top: 4px; margin-bottom: 6px; } }
-@media (max-aspect-ratio: 1/1) { .jl-duel { margin-top: 14px; } .jl-left { margin-top: 10px; } .sg-jelly { justify-content: flex-start; text-align: left; } }
+@media (max-aspect-ratio: 1/1) { .sg-jelly { justify-content: flex-start; text-align: left; } }
 
 /* ═══════════ 마지막 결산: 꽃가루 + 다른 회사와 점수 비교 (2026-12-24 사용자) ═══════════ */
 .confetti { position: absolute; inset: 0; z-index: 20; overflow: hidden; pointer-events: none; }

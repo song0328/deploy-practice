@@ -102,7 +102,7 @@ function buildSteps() {
       st.push({ t: 'decide', team: d.role, di, ch: C.ci });
     }
     for (const t of ['outro', 'tour', 'recap', 'flow', 'report']) st.push({ t, ch: C.ci });
-    st.push({ t: 'jelly', ch: C.ci });   // 2026-12-24 사용자: 5년이 끝날 때마다 젤리를 주고받는다
+    st.push({ t: 'jelly', ch: C.ci });   // 2026-12-24 사용자: 5년이 끝날 때마다 선생님께 젤리를 받거나 드린다
     if ((C.cases || []).length) st.push({ t: 'cases', ch: C.ci });   // 2026-12-20 사용자: 결산 보고서 다음에 뒤집힌 카드 → 눌러 보고 확인
   }
   st.push({ t: 'ending', ch: CHAPTERS.length - 1 });   // 20년 마지막 결산: 팀 목표 판정
@@ -345,7 +345,7 @@ export function secretAt(picks, goals, team, ci) {
   });
   return { pct: pctOf(p), now };
 }
-/* ── 젤리 (story/jelly.js) ── S.jelly.start 시작 젤리 · .adj 손으로 맞춘 것(다른 회사와 주고받은 것) · .rank 마지막 등수 젤리 { goal, i } · [장] = { goal: 보너스 개수, day: 그날 개수(−1도), open: 달력을 넘겼나, check: 막대를 봤나 } */
+/* ── 젤리 (story/jelly.js) ── S.jelly.start 시작 젤리 · .adj 손으로 맞춘 것(잘못 셌을 때) · .rank 마지막 등수 젤리 { goal, i } · [장] = { goal: 보너스 개수, day: 그날 개수(−1도), open: 달력을 넘겼나, check: 막대를 봤나 } */
 const jellySum = (J) => Math.max(0, Object.values(J).reduce((n, x) => n + (x.goal || 0) + (x.day || 0), 0));
 /** 꽃가루: 위에서 n장이 나풀나풀 떨어지고 저절로 사라진다 (종이 밖에 있어 저장 그림에는 안 찍힌다) */
 const CONFETTI_INK = ['#C0392B', '#E09A2B', '#3F7F5A', '#3B6EA5', '#8A5BB0', '#F4EDDC'];
@@ -1473,9 +1473,9 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
 
   /* ═══════════ 젤리 시간: 결산 보고서 다음 (story/jelly.js, 2026-12-24 사용자) ═══════════
      왼쪽: 비밀 목표를 100% 이룬 팀 수로 보너스 → 할 일을 하고 「받았다」
-     오른쪽: 달력을 넘긴다 → 무슨 날 → 막대 보기 → 선 이상이면 다른 회사에서 받거나 겨뤄서 뺏기, 아니면 1개 주기
+     오른쪽: 달력을 넘긴다 → 무슨 날 → 막대 보기 → 선 이상이면 선생님께 받고, 아니면 1개 드리기
      둘 다 끝나야 다음 단추가 나온다. 한 일은 이번 판 동안 남아서 보고서를 다시 보고 와도 두 번 받지 못한다 */
-  /** 다른 회사와 주고받은 만큼 손으로 맞추기 (0개 아래로는 안 내려간다) */
+  /** 잘못 셌을 때 손으로 맞추기 (0개 아래로는 안 내려간다) */
   function stepJelly(d) {
     if (d < 0 && !jellySum(S.jelly)) return;
     S.jelly.adj = { goal: (S.jelly.adj?.goal || 0) + d };
@@ -1532,15 +1532,13 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
         dayC.innerHTML = `<h2>${esc(U.day)}</h2><button class="jl-cal" type="button" data-j="open"${locked ? ' disabled' : ''}><i></i><b>?</b><span>${esc(U.flip)}</span></button>`;
         return;
       }
-      const done = J.day != null, got = fill(K.duel ? U.win : U.get, { n: K.n });
-      const okAct = !K.duel ? act('day', got, done) : done ? act('day', J.day ? got : U.lose, true)
-        : `<div class="jl-duel">${act('day', got)}<button class="fa jl-act" data-j="lose" type="button">${esc(U.lose)}</button></div>`;
+      const done = J.day != null, got = fill(U.get, { n: K.n });
       dayC.innerHTML = `<h2>${esc(U.day)}</h2>
         <div class="jl-page"><i></i><span>${esc(D.date)}</span><b>${esc(D.k)}</b>${anim === 'flip' ? '<div class="jl-tear"><i></i><b>?</b></div>' : ''}</div>
         <p class="jl-rule">${sentences(fill(U.rule, V))}</p>
         ${J.check ? `<div class="jl-bar"><em>${METER_NAME[day.meter]}</em>${miniBar(day.meter, v, line)}<b>${v}</b><strong class="${ok ? 'ok' : 'no'}">${esc(ok ? U.over : U.under)}</strong></div>
-        <div class="jl-res">${todo(ok ? K.todo : give ? D.no : [D.no[0], U.empty])}${ok ? `<p class="jl-left">${esc(U.left)}</p>` : ''}
-        ${ok ? okAct : act('day', give ? fill(U.give, { n: give }) : U.shout, done)}</div>`
+        <div class="jl-res">${todo(ok ? K.todo : give ? D.no : [D.no[0], U.empty])}
+        ${ok ? act('day', got, done) : act('day', give ? fill(U.give, { n: give }) : U.shout, done)}</div>`
     : `<button class="fa fa-next jl-act" data-j="check" type="button">${esc(U.check)}</button>`}`;
     };
     drawJar(); drawGoal(J.goal == null); drawDay();
@@ -1567,8 +1565,8 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
         J.check = true; drawDay('check'); wait = 1800;
         sfx('whoosh'); sfx('stamp', { at: 1.15 }); if (ok) sfx('fanfare', { at: 1.35 });
         see(dayC);
-      } else if ((j === 'day' || (j === 'lose' && ok && D.ok.duel)) && J.check && J.day == null) {
-        J.day = !ok ? -Math.min(GIVE, total()) : j === 'day' ? D.ok.n : 0;
+      } else if (j === 'day' && J.check && J.day == null) {
+        J.day = ok ? D.ok.n : -Math.min(GIVE, total());
         drawDay(); drawJar(Math.max(0, J.day));
         sfx('pen'); for (let i = 0; i < Math.abs(J.day); i++) sfx('jelly', { at: 0.15 + i * 0.13 });
         see(next);
