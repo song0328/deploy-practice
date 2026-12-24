@@ -1,4 +1,4 @@
-// 「20년 회사」 1장 데이터 — 2026~2030 「흔들리는 첫 5년」
+// 「20년 회사」 1장 데이터 — 2027~2031 「흔들리는 첫 5년」
 // 게임 화면과 검사 스크립트가 같은 이 파일을 읽는다. 결과는 전부 여기서 미리 정해진다(AI 생성·무작위 없음).
 //
 // 지표 4개 (0~100):  money 돈(자금) · env 환경(E) · people 사람(S) · trust 신뢰(G)   — 화면 이름은 js/story.js METERS
@@ -16,7 +16,7 @@ export const taxLeft = (f) => (f.has('carbon_pay') ? (f.has('shut_all') ? 0 : f.
 // 계산(js/story.js cashOf): 결정마다  통장 = 앞 결정 뒤 통장 + 그 사이 1년 장사(since) → 이 결정의 base + 고른 선택지 won
 //   고른 뒤 통장이 안전선(safe) 아래면 모자란 만큼 은행에서 빌려 안전선까지 채운다 → 빌린 돈이 늘고, 다음 해 남는 돈에서 그 이자를 뺀다
 export const CASH = {
-  start: 400,          // 2026년 가을 회사 통장
+  start: 400,          // 2027년 가을 회사 통장
   safe: 300,           // 안전선: 이 아래로 내려가면 월급날이 걱정된다
   safeNote: '직원 월급과 재료값 두 달 치',
   debt: 1000,          // 처음부터 빌린 돈
@@ -26,59 +26,59 @@ export const CASH = {
   scale: 500,          // 통장 막대 끝 = 500억 원
   // 해마다 남는 돈에 더하고 빼는 것: 그 표식(flag)이 있으면 from~to 해 동안 (2장 표식도 여기)
   flows: [
-    { flag: 'carbon_plan', from: 2030, to: 2033, won: -25, k: '수소 연구비' },
-    { flag: 'customer_lost', from: 2030, won: -20, k: '값을 깎아 준 새 손님' },
-    { flag: 'furnace_new', from: 2032, won: +10, k: '새 가마 연료 절약' },
-    { flag: 'furnace_wait', from: 2032, won: -20, k: '낡은 가마 고장' },
-    { flag: 'hire_more', from: 2032, won: -20, k: '늘어난 월급' },
-    { flag: 'robots', from: 2032, won: +30, k: '로봇이 아낀 월급' },
-    { flag: 'overtime_more', from: 2032, won: -10, k: '야근 수당' },
-    { flag: 'dust_fine', from: 2034, won: -15, k: '굴뚝 먼지 벌금' },
-    { flag: 'eaf_half', from: 2035, won: -30, k: '탄소값(절반)' },
-    { flag: 'carbon_pay', from: 2035, won: -60, k: '탄소값' },
+    { flag: 'carbon_plan', from: 2031, to: 2034, won: -25, k: '수소 연구비' },
+    { flag: 'customer_lost', from: 2031, won: -20, k: '값을 깎아 준 새 손님' },
+    { flag: 'furnace_new', from: 2033, won: +10, k: '새 가마 연료 절약' },
+    { flag: 'furnace_wait', from: 2033, won: -20, k: '낡은 가마 고장' },
+    { flag: 'hire_more', from: 2033, won: -20, k: '늘어난 월급' },
+    { flag: 'robots', from: 2033, won: +30, k: '로봇이 아낀 월급' },
+    { flag: 'overtime_more', from: 2033, won: -10, k: '야근 수당' },
+    { flag: 'dust_fine', from: 2035, won: -15, k: '굴뚝 먼지 벌금' },
+    { flag: 'eaf_half', from: 2036, won: -30, k: '탄소값(절반)' },
+    { flag: 'carbon_pay', from: 2036, won: -60, k: '탄소값' },
     // 3장 (story/ch3.js) — 해 둔 ESG가 돌아오고, 미룬 비용이 온다. need: 이 표식도 다 있어야 · stop: 이 표식이 하나라도 있으면 안 셈
-    { flag: 'hydrogen_build', from: 2036, won: +40, k: '탄소 적은 철에 붙는 웃돈' },
-    { flag: 'eaf_half', from: 2036, won: +20, k: '탄소 적은 철에 붙는 웃돈(절반)' },
-    { flag: 'carbon_pay', from: 2037, won: -40, k: '오른 탄소값', stop: ['shut_all'] },
-    { flag: 'eaf_half', from: 2037, won: -20, k: '오른 탄소값(절반)', stop: ['shut_all'] },
-    { flag: 'shut_all', need: ['carbon_pay'], from: 2040, won: +60, k: '석탄 가마를 꺼서 안 내는 탄소값' },
-    { flag: 'shut_all', need: ['eaf_half'], from: 2040, won: +30, k: '석탄 가마를 꺼서 안 내는 탄소값' },
-    { flag: 'shut_step', need: ['carbon_pay'], from: 2040, won: +35, k: '가마 하나를 꺼서 덜 내는 탄소값' },
-    { flag: 'shut_step', need: ['eaf_half'], from: 2040, won: +20, k: '가마 하나를 꺼서 덜 내는 탄소값' },
-    { flag: 'hire_more', from: 2036, won: +15, k: '손에 익은 직원(불량이 준다)' },
-    { flag: 'overtime_more', from: 2036, won: -15, k: '그만두는 직원(다시 뽑는 비용)' },
-    { flag: 'furnace_patch', from: 2037, won: -15, k: '고친 가마 다시 고장' },
-    { flag: 'green_ad', from: 2036, to: 2036, won: +30, k: '큰 광고로 는 주문' },
-    { flag: 'green_ad', from: 2037, won: -40, k: '과장 광고가 들통나 끊긴 주문' },
-    { flag: 'honest_report', from: 2037, won: +20, k: 'ESG 보고서를 믿는 손님' },
-    { flag: 'no_report', from: 2037, won: -15, k: 'ESG 자료가 없어 준 주문' },
-    { flag: 'suppliers_cut', from: 2038, won: -10, k: '비싼 외국 협력업체' },
-    { flag: 'suppliers_ignore', from: 2038, won: -40, k: '줄어든 외국 주문' },
-    { flag: 'suppliers_help', from: 2038, to: 2040, won: -10, k: '협력업체 지원' },
-    { flag: 'river_yearly', from: 2039, won: -10, k: '해솔강 가꾸기' },
-    { flag: 'park_big', from: 2039, won: -10, k: '생태공원 관리비' },
-    { flag: 'shut_step', from: 2040, won: -10, k: '직원 새 일 교육' },
-    { flag: 'shut_all', from: 2040, to: 2041, won: -20, k: '새 설비가 손에 안 익어 생긴 불량' },
+    { flag: 'hydrogen_build', from: 2037, won: +40, k: '탄소 적은 철에 붙는 웃돈' },
+    { flag: 'eaf_half', from: 2037, won: +20, k: '탄소 적은 철에 붙는 웃돈(절반)' },
+    { flag: 'carbon_pay', from: 2038, won: -40, k: '오른 탄소값', stop: ['shut_all'] },
+    { flag: 'eaf_half', from: 2038, won: -20, k: '오른 탄소값(절반)', stop: ['shut_all'] },
+    { flag: 'shut_all', need: ['carbon_pay'], from: 2041, won: +60, k: '석탄 가마를 꺼서 안 내는 탄소값' },
+    { flag: 'shut_all', need: ['eaf_half'], from: 2041, won: +30, k: '석탄 가마를 꺼서 안 내는 탄소값' },
+    { flag: 'shut_step', need: ['carbon_pay'], from: 2041, won: +35, k: '가마 하나를 꺼서 덜 내는 탄소값' },
+    { flag: 'shut_step', need: ['eaf_half'], from: 2041, won: +20, k: '가마 하나를 꺼서 덜 내는 탄소값' },
+    { flag: 'hire_more', from: 2037, won: +15, k: '손에 익은 직원(불량이 준다)' },
+    { flag: 'overtime_more', from: 2037, won: -15, k: '그만두는 직원(다시 뽑는 비용)' },
+    { flag: 'furnace_patch', from: 2038, won: -15, k: '고친 가마 다시 고장' },
+    { flag: 'green_ad', from: 2037, to: 2037, won: +30, k: '큰 광고로 는 주문' },
+    { flag: 'green_ad', from: 2038, won: -40, k: '과장 광고가 들통나 끊긴 주문' },
+    { flag: 'honest_report', from: 2038, won: +20, k: 'ESG 보고서를 믿는 손님' },
+    { flag: 'no_report', from: 2038, won: -15, k: 'ESG 자료가 없어 준 주문' },
+    { flag: 'suppliers_cut', from: 2039, won: -10, k: '비싼 외국 협력업체' },
+    { flag: 'suppliers_ignore', from: 2039, won: -40, k: '줄어든 외국 주문' },
+    { flag: 'suppliers_help', from: 2039, to: 2041, won: -10, k: '협력업체 지원' },
+    { flag: 'river_yearly', from: 2040, won: -10, k: '해솔강 가꾸기' },
+    { flag: 'park_big', from: 2040, won: -10, k: '생태공원 관리비' },
+    { flag: 'shut_step', from: 2041, won: -10, k: '직원 새 일 교육' },
+    { flag: 'shut_all', from: 2041, to: 2042, won: -20, k: '새 설비가 손에 안 익어 생긴 불량' },
     // 4장 (story/ch4.js) — 은행·일할 사람·석탄 마감·다음 약속
-    { flag: 'green_bond', from: 2041, won: +30, k: '녹색 채권으로 덜 내는 이자' },
-    { flag: 'rating_fake', from: 2041, to: 2042, won: +30, k: '꾸민 등급으로 싸진 이자' },
-    { flag: 'rating_fake', from: 2043, won: -50, k: '꾸민 등급이 들통나 오른 이자·끊긴 주문' },
-    { flag: 'bond_none', from: 2042, won: -10, k: 'ESG 성적이 없어 오른 이자' },
-    { flag: 'staff_outsource', from: 2042, won: -30, k: '외국 업체 운영비' },
-    { flag: 'staff_pay', from: 2042, won: -40, k: '크게 올린 월급' },
-    { flag: 'staff_school', from: 2042, to: 2043, won: -10, k: '기술 교실' },
-    { flag: 'staff_school', from: 2044, won: +20, k: '손에 익은 새 공장(불량이 준다)' },
-    { flag: 'coal_h2', from: 2044, won: (f) => taxLeft(f), k: '석탄 가마를 다 꺼서 안 내는 탄소값' },
-    { flag: 'coal_eaf', from: 2044, won: (f) => Math.round(taxLeft(f) / 2), k: '전기로로 바꿔 덜 내는 탄소값' },
-    { flag: 'coal_import', from: 2044, won: (f) => taxLeft(f), k: '우리 굴뚝을 꺼서 안 내는 탄소값' },
-    { flag: 'coal_h2', from: 2044, won: +30, k: '탄소 0 철에 붙는 웃돈' },
-    { flag: 'coal_eaf', from: 2044, won: +10, k: '탄소 적은 철에 붙는 웃돈' },
-    { flag: 'coal_import', from: 2044, won: -40, k: '비싼 외국 쇳물' },
-    { flag: 'coal_import', from: 2045, won: -60, k: '들여온 쇳물에 붙은 탄소값' },
-    { flag: 'promise_all', from: 2045, won: -20, k: '서두른 설비 불량' },
-    { flag: 'promise_steady', from: 2045, won: -10, k: '해마다 바꾸는 설비' },
-    { flag: 'promise_steady', from: 2045, won: +20, k: '약속을 믿는 손님' },
-    { flag: 'promise_none', from: 2045, won: -20, k: 'ESG 약속이 없어 준 주문' },
+    { flag: 'green_bond', from: 2042, won: +30, k: '녹색 채권으로 덜 내는 이자' },
+    { flag: 'rating_fake', from: 2042, to: 2043, won: +30, k: '꾸민 등급으로 싸진 이자' },
+    { flag: 'rating_fake', from: 2044, won: -50, k: '꾸민 등급이 들통나 오른 이자·끊긴 주문' },
+    { flag: 'bond_none', from: 2043, won: -10, k: 'ESG 성적이 없어 오른 이자' },
+    { flag: 'staff_outsource', from: 2043, won: -30, k: '외국 업체 운영비' },
+    { flag: 'staff_pay', from: 2043, won: -40, k: '크게 올린 월급' },
+    { flag: 'staff_school', from: 2043, to: 2044, won: -10, k: '기술 교실' },
+    { flag: 'staff_school', from: 2045, won: +20, k: '손에 익은 새 공장(불량이 준다)' },
+    { flag: 'coal_h2', from: 2045, won: (f) => taxLeft(f), k: '석탄 가마를 다 꺼서 안 내는 탄소값' },
+    { flag: 'coal_eaf', from: 2045, won: (f) => Math.round(taxLeft(f) / 2), k: '전기로로 바꿔 덜 내는 탄소값' },
+    { flag: 'coal_import', from: 2045, won: (f) => taxLeft(f), k: '우리 굴뚝을 꺼서 안 내는 탄소값' },
+    { flag: 'coal_h2', from: 2045, won: +30, k: '탄소 0 철에 붙는 웃돈' },
+    { flag: 'coal_eaf', from: 2045, won: +10, k: '탄소 적은 철에 붙는 웃돈' },
+    { flag: 'coal_import', from: 2045, won: -40, k: '비싼 외국 쇳물' },
+    { flag: 'coal_import', from: 2046, won: -60, k: '들여온 쇳물에 붙은 탄소값' },
+    { flag: 'promise_all', from: 2046, won: -20, k: '서두른 설비 불량' },
+    { flag: 'promise_steady', from: 2046, won: -10, k: '해마다 바꾸는 설비' },
+    { flag: 'promise_steady', from: 2046, won: +20, k: '약속을 믿는 손님' },
+    { flag: 'promise_none', from: 2046, won: -20, k: 'ESG 약속이 없어 준 주문' },
   ],
   // 선택지 돈 줄 (js/story.js wonRow) — 「통장 400억 → 380억 원 남는다」 + 그 돈으로 하려던 일을 할 수 있나
   // (2026-12-10 사용자: "현재 가지고 있는 금액이 예를 들면 400억인데 공장의 기계를 고치면 170억이 남는다.
@@ -103,7 +103,7 @@ export const CASH = {
 };
 
 // 타이틀 화면 (문서철 표지: 제목과 기간)
-export const GAME = { title: '20년 회사', sub: '2026–2045' };
+export const GAME = { title: '20년 회사', sub: '2027–2046' };
 
 export const COMPANY = {
   name: 'ML 제철',          // 가상의 회사 (2026-12-10 사용자: 해솔제철 → ML 제철)
@@ -168,11 +168,11 @@ export const TEAM_GOAL = {
 export const CHAPTER = {
   id: 1,
   title: '1장 · 흔들리는 첫 5년',
-  years: '2026–2030',
-  from: 2026,
-  closeYears: [2029, 2030],   // 마지막 결재(2029 가을) 뒤 장 끝까지 장사한 해 — 결산 보고서의 「5년 뒤」 돈에 들어간다
+  years: '2027–2031',
+  from: 2027,
+  closeYears: [2030, 2031],   // 마지막 결재(2030 가을) 뒤 장 끝까지 장사한 해 — 결산 보고서의 「5년 뒤」 돈에 들어간다
   intro: '바닷가 ENK 마을에 공장을 둔 회사, ML 제철. 오늘부터 너희 네 명이 이 회사를 이끈다. 첫 5년은 쉽지 않다.',
-  outro: '2030년 겨울. 다섯 해가 지났다.',
+  outro: '2031년 겨울. 다섯 해가 지났다.',
   // 결재 서류 머리: title 서류 제목 · date 날짜 · place 3D 쪽 장소 이름 · shot 뒤에 비출 3D 장면
   // from: 이 안건을 들고 온 사람(가상의 인물). 서류에 증명사진으로 붙는다. look은 js/portrait.js가 블록 얼굴로 찍는다
   // 선택지 effect는 화면에서 막대마다 ▲▼로만 보인다(얼마나는 안 보임). hint는 화살표로 안 보이는 것만 짧게(돈 얘기는 빼고 — 돈은 아래 줄에 숫자로).
@@ -183,7 +183,7 @@ export const CHAPTER = {
       role: 'fin',
       // 그 팀이 이 결재에서 먼저 볼 것 — 서류 「○○팀이 지킬 것」 칸 (2026-12-18 사용자: 부서 역할에 충실한 결재)
       keep: { fin: '물건이 덜 팔린 해다. 어디를 줄여야 올해 통장을 가장 많이 지킬까' },
-      doc: { title: '물건이 덜 팔린다, 어디서 아낄까', date: '2026년 가을', place: ['ENK 공장', '쇳물 만드는 공장 앞'], shot: 'factory' },
+      doc: { title: '물건이 덜 팔린다, 어디서 아낄까', date: '2027년 가을', place: ['ENK 공장', '쇳물 만드는 공장 앞'], shot: 'factory' },
       from: { name: '도윤재', who: '영업팀 과장', look: { skin: '#E9C39C', hair: '#231A14', style: 'short', glasses: true, jacket: '#2F3B52', shirt: '#EEF0F2', tie: '#8E3B36', brows: 'worried', mouth: 'down' } },
       situation: '경기가 나빠져서 철이 덜 팔린다. 회사에 들어오는 돈이 확 줄었다. 올해 어딘가에서 돈을 아껴야 한다. 어디를 줄일까?',
       // 지금 회사 돈 칸: 통장·빌린 돈은 화면이 계산해서 넣고, 여기 줄은 그 아래에 붙는다
@@ -228,7 +228,7 @@ export const CHAPTER = {
       role: 'env',
       // 그 팀이 이 결재에서 먼저 볼 것 — 서류 「○○팀이 지킬 것」 칸 (2026-12-18 사용자: 부서 역할에 충실한 결재)
       keep: { env: '강을 더럽히는 게 우리 공장이라면, 돈이 들어도 지금 막아야 한다' },
-      doc: { title: '해솔강 물 색이 이상하다는 신고', date: '2027년 봄', place: ['해솔강', '공장 아래쪽 배수구 앞'], shot: 'river' },
+      doc: { title: '해솔강 물 색이 이상하다는 신고', date: '2028년 봄', place: ['해솔강', '공장 아래쪽 배수구 앞'], shot: 'river' },
       from: { name: '윤봉례', who: 'ENK 마을 주민', look: { skin: '#DDB28A', hair: '#B9B4AC', style: 'perm', hat: 'bucket', hatColor: '#8C8A5E', jacket: '#6E7A4E', shirt: '#D9CFB8', brows: 'worried', mouth: 'down', lines: true } },
       situation: '"공장 쪽 강물 색이 이상해요." 주민 신고가 들어왔다. 알아보니 공장에서 나가는 물을 깨끗하게 거르지 못하고 있었다.',
       // 서류 전에 사람이 말로 (2026-12-22 사용자) — story 상황 · cash 회계 담당 돈 얘기(첫 줄 통장과 끝 줄 하려던 일은 화면이 붙인다) · end 마지막 한 줄
@@ -272,7 +272,7 @@ export const CHAPTER = {
       role: 'hr',
       // 그 팀이 이 결재에서 먼저 볼 것 — 서류 「○○팀이 지킬 것」 칸 (2026-12-18 사용자: 부서 역할에 충실한 결재)
       keep: { hr: '다친 사람과 같이 일하는 사람들이 먼저. 같은 사고가 다시 나지 않게' },
-      doc: { title: '협력업체 직원이 일하다 다침', date: '2028년 여름', place: ['협력업체', '정문 앞 작업장'], shot: 'partner' },
+      doc: { title: '협력업체 직원이 일하다 다침', date: '2029년 여름', place: ['협력업체', '정문 앞 작업장'], shot: 'partner' },
       from: { name: '최강호', who: '해솔정비 반장', look: { skin: '#D7A77E', hair: '#1E1813', style: 'crop', hat: 'helmet', hatColor: '#E2B33A', jacket: '#56606A', shirt: '#56606A', stripe: '#D9DDD8', brows: 'stern', mouth: 'flat', stubble: true } },
       situation: '우리 공장 안에서 함께 일하는 작은 회사를 협력업체라고 한다. 그 회사 직원이 일하다가 다쳤다. 우리 회사는 어떻게 할까?',
       // 서류 전에 사람이 말로 (2026-12-22 사용자) — story 상황 · cash 회계 담당 돈 얘기(첫 줄 통장과 끝 줄 하려던 일은 화면이 붙인다) · end 마지막 한 줄
@@ -284,16 +284,16 @@ export const CHAPTER = {
         cash: [
           '공장 전체에 안전 설비를 하면 40억 원이 들어요.',
           '공사하는 2주 동안 공장 한쪽을 멈춰야 해서, 20억 원어치를 못 팔아요.',
-          { when: 'repair_skipped', t: '2026년에 미룬 기계 수리비 100억 원도 아직 남아 있어요.' },
+          { when: 'repair_skipped', t: '2027년에 미룬 기계 수리비 100억 원도 아직 남아 있어요.' },
         ],
         end: { who: 'hr', t: '우리 회사가 어떻게 할지 인사팀이 정해 주세요.' },
       },
       money: {
         plan: { k: '직원 보너스', won: 50, what: '한 해 동안 고생한 직원 모두에게 주는 돈' },
-        since: '2027년 장사', sinceYears: [2027],   // 앞 결정 뒤 그해 장사로 남은 돈(CASH.yearly − 새로 빌린 돈 이자 ± flows)이 통장에 들어온 다음이다
+        since: '2028년 장사', sinceYears: [2028],   // 앞 결정 뒤 그해 장사로 남은 돈(CASH.yearly − 새로 빌린 돈 이자 ± flows)이 통장에 들어온 다음이다
         rows: [
           { k: '안전 공사', v: '공장 전체 안전 설비 40억 원. 공사하는 2주 동안 공장 한쪽을 멈춰야 해서 20억 원어치를 못 판다' },
-          { k: '미뤄 둔 수리비', v: '2026년에 미룬 기계 수리비 100억 원이 아직 남아 있다', when: 'repair_skipped' },
+          { k: '미뤄 둔 수리비', v: '2027년에 미룬 기계 수리비 100억 원이 아직 남아 있다', when: 'repair_skipped' },
         ],
       },
       options: [
@@ -316,27 +316,27 @@ export const CHAPTER = {
       role: 'ceo',
       // 그 팀이 이 결재에서 먼저 볼 것 — 서류 「○○팀이 지킬 것」 칸 (2026-12-18 사용자: 부서 역할에 충실한 결재)
       keep: { ceo: '환경팀과 재무팀 추천이 다를 수 있다. 돈도, 손님의 믿음도 잃으면 안 된다', env: '우리 공장 탄소를 실제로 줄이는 길을 대표에게 말한다', fin: '이 결정으로 통장이 얼마나 줄어드는지, 빌려야 하는지 대표에게 말한다' },
-      doc: { title: '외국 손님의 탄소 숫자 요청', date: '2029년 가을', place: ['출하 부두', '철을 싣는 배 앞'], shot: 'port' },
+      doc: { title: '외국 손님의 탄소 숫자 요청', date: '2030년 가을', place: ['출하 부두', '철을 싣는 배 앞'], shot: 'port' },
       from: { name: '엘레나 포크트', who: '노르강철 구매 담당', look: { skin: '#F1D2BC', hair: '#C9A15E', style: 'bun', jacket: '#3D4148', shirt: '#CFDCEA', brows: 'flat', mouth: 'flat' } },
       // 대표 결정 전에 두 팀이 각자 추천을 한 번씩 누른다(태블릿을 넘겨서). 엔딩에서 "대표는 ○○팀 의견을 따랐다"로 쓰인다.
       advisors: ['env', 'fin'],
-      situation: '우리 철을 가장 많이 사 가는 외국 회사에서 연락이 왔다. "탄소가 얼마나 나오는지, 어떻게 줄일지 알려 주세요. 안 그러면 2030년부터 덜 살게요."',
+      situation: '우리 철을 가장 많이 사 가는 외국 회사에서 연락이 왔다. "탄소가 얼마나 나오는지, 어떻게 줄일지 알려 주세요. 안 그러면 2031년부터 덜 살게요."',
       // 서류 전에 사람이 말로 (2026-12-22 사용자) — story 상황 · cash 회계 담당 돈 얘기(첫 줄 통장과 끝 줄 하려던 일은 화면이 붙인다) · end 마지막 한 줄
       talk: {
         story: [
-          { who: 'from', say: ['우리 회사는 ML 제철 철을 가장 많이 사 가요.', '철을 만들 때 탄소가 얼마나 나오는지, 어떻게 줄일지 알려 주세요.', '안 그러면 2030년부터 덜 살게요.'] },
+          { who: 'from', say: ['우리 회사는 ML 제철 철을 가장 많이 사 가요.', '철을 만들 때 탄소가 얼마나 나오는지, 어떻게 줄일지 알려 주세요.', '안 그러면 2031년부터 덜 살게요.'] },
         ],
         cash: [
           '이 손님 주문은 1년에 800억 원어치예요. 우리가 파는 철의 3분의 1이에요.',
-          { when: 'repair_skipped', t: '2026년에 미룬 기계 수리비 100억 원도 아직 남아 있어요.' },
+          { when: 'repair_skipped', t: '2027년에 미룬 기계 수리비 100억 원도 아직 남아 있어요.' },
         ],
         end: { who: 'cash', t: '환경팀과 재무팀 추천을 보고, 대표님이 정해 주세요.' },
       },
       money: {
         plan: { k: '부두 크레인', won: 80, what: '철을 배에 더 빨리 싣는 새 크레인' },
-        since: '2028년 장사', sinceYears: [2028],
+        since: '2029년 장사', sinceYears: [2029],
         rows: [
-          { k: '미뤄 둔 수리비', v: '2026년에 미룬 기계 수리비 100억 원이 아직 남아 있다', when: 'repair_skipped' },
+          { k: '미뤄 둔 수리비', v: '2027년에 미룬 기계 수리비 100억 원이 아직 남아 있다', when: 'repair_skipped' },
         ],
       },
       advisorPrompt: {
@@ -375,7 +375,7 @@ export const CHAPTER = {
             '그 돈은 빨라야 10년 뒤에 돌아와요. 그 전에는 나가기만 해요.',
             '거절하면 새 손님을 찾는 동안 1년에 80억 원을 덜 벌어요.',
             '좋은 숫자만 보내면 지금은 0원이에요. 하지만 들키면 800억 원어치 주문이 한꺼번에 끊겨요.',
-            { when: 'repair_skipped', t: '2026년에 미룬 수리비 100억 원도 아직 남아 있어요.' },
+            { when: 'repair_skipped', t: '2027년에 미룬 수리비 100억 원도 아직 남아 있어요.' },
           ],
           rows: [
             { k: '지금 회사 통장', cash: true },
@@ -385,7 +385,7 @@ export const CHAPTER = {
             { k: '연구비가 돌아오는 때', v: '빨라야 10년 뒤. 그 전에는 나가기만 한다' },
             { k: '거절하면', v: '새 손님을 찾는 동안 1년에 80억 원을 덜 번다' },
             { k: '좋은 숫자만 보내면', v: '지금은 0원. 들키면 800억 원어치 주문이 한꺼번에 끊긴다' },
-            { k: '미뤄 둔 기계 수리', v: '2026년에 미룬 수리비 100억 원이 아직 남아 있다', when: 'repair_skipped' },
+            { k: '미뤄 둔 기계 수리', v: '2027년에 미룬 수리비 100억 원이 아직 남아 있다', when: 'repair_skipped' },
           ],
         },
       },
@@ -541,10 +541,10 @@ export const WORLD_LAYERS = [
       report:      '"약점까지 밝힌 ML 제철 ESG 보고서"',
       park:        '"해솔강 생태공원 문 열어"',
       partners:    '"ML 제철, 협력업체와 함께 탄소 줄인다"',
-      shutlate:    '"ML 제철, 석탄 가마 2045년까지 그대로"',
+      shutlate:    '"ML 제철, 석탄 가마 2046년까지 그대로"',
       ratingfake:  '"ESG 등급 꾸민 ML 제철, 들통"',
       import:      '"굴뚝은 껐지만 쇳물은 외국에서… 탄소 떠넘기기 논란"',
-      allin:       '"ML 제철, 공장 한꺼번에 바꿔 2046년 탄소 0"',
+      allin:       '"ML 제철, 공장 한꺼번에 바꿔 2047년 탄소 0"',
       netzero:     '"ML 제철, 2050년 탄소 0 약속하고 해마다 숫자 공개"',
       lastcoal:    '"ML 제철 마지막 석탄 가마 꺼져"',
       outsource:   '"ML 제철 새 공장, 외국 업체가 맡는다"',
@@ -595,11 +595,11 @@ export const WORLD_SIGNS = {
     report: ['약점까지 밝힌', 'ML 제철 ESG 보고서'],
     park: ['해솔강 생태공원', '문 열어'],
     partners: ['ML 제철, 협력업체와', '함께 탄소 줄인다'],
-    shutlate: ['ML 제철, 석탄 가마', '2045년까지 그대로'],
+    shutlate: ['ML 제철, 석탄 가마', '2046년까지 그대로'],
     // 4장
     ratingfake: ['ESG 등급 꾸민', 'ML 제철, 들통'],
     import: ['굴뚝은 껐지만 쇳물은 외국에서', '탄소 떠넘기기 논란'],
-    allin: ['공장 한꺼번에 바꿔', '2046년 탄소 0'],
+    allin: ['공장 한꺼번에 바꿔', '2047년 탄소 0'],
     netzero: ['2050년 탄소 0 약속,', '해마다 숫자 공개'],
     lastcoal: ['ML 제철', '마지막 석탄 가마 꺼져'],
     outsource: ['ML 제철 새 공장,', '외국 업체가 맡는다'],
@@ -653,10 +653,10 @@ export const SPOT_FACTS = {
 // 1장 끝 둘러보기 "5년 동안 달라진 곳" — 학생이 걷지 않는다.
 // (2026-12-06 사용자: "직접 이동하게 하지 말고, 바뀐 게 있으면 자동으로 카메라 시선 이동해서 ~부분엔 ~ 때문에 ~ 이렇게 바뀌었다.
 //  확인 누르면 또 시선 이동해서 ~. 직접 이동 빼고")
-// 2030 화면 다음에 마을을 2026년 처음 모습(WORLD_START)으로 돌려 두고, stops 순서대로 "처음과 달라진 곳"만 찾아간다.
-// 한 곳마다: 카메라가 날아가고 → 그곳만 2030년 모습으로 바뀌고 → 쪽지에 장소 · 그렇게 만든 결정 · 바뀐 모습 → 「확인」 → 다음 곳.
+// 2031 화면 다음에 마을을 2027년 처음 모습(WORLD_START)으로 돌려 두고, stops 순서대로 "처음과 달라진 곳"만 찾아간다.
+// 한 곳마다: 카메라가 날아가고 → 그곳만 2031년 모습으로 바뀌고 → 쪽지에 장소 · 그렇게 만든 결정 · 바뀐 모습 → 「확인」 → 다음 곳.
 //   layer  WORLD_LAYERS 층 · part  그 층에서 이 곳이 보는 부분(공장은 새는 관과 연구동을 따로 찾아간다) · shot  카메라 장면
-//   change[부분]: text  2026년에서 무엇이 달라졌는지 · why  그렇게 만든 선택지의 표식(flags) — 그 표식을 단 선택지를 고른 팀이 쪽지에 나온다
+//   change[부분]: text  2027년에서 무엇이 달라졌는지 · why  그렇게 만든 선택지의 표식(flags) — 그 표식을 단 선택지를 고른 팀이 쪽지에 나온다
 //                 meter  여러 결정이 쌓인 막대(광장 = 신뢰): 그 막대를 같은 쪽으로 움직인 선택지가 나온다
 // 처음 모습과 같은 부분은 찾아가지 않으므로 change에 없다. 쪽지 문장: "재무팀이 「수리비 줄이기」를 고르고, 대표가 「…」를 골라서" + text
 export const TOUR = {
@@ -664,7 +664,7 @@ export const TOUR = {
   ok: '확인',
   again: '다시 보기',                 // 흐름도에서 둘러보기를 한 번 더
   line: '{team}의 「{opt}」 결정',   // 쪽지에 그 모습을 만든 결정 한 줄씩 (명사로 끝낸다 — 2026-12-06 사용자)
-  none: '5년이 지났지만, ENK 마을은 겉으로 보기에 2026년과 똑같다.',   // 달라진 곳이 하나도 없는 조합
+  none: '5년이 지났지만, ENK 마을은 겉으로 보기에 2027년과 똑같다.',   // 달라진 곳이 하나도 없는 조합
   stops: [
     { id: 'office', layer: 'office', name: 'ML 본사', shot: () => 'office', change: {
       overtime: { why: ['hiring_frozen'], text: '밤늦게까지 사무실 불이 꺼지지 않는다. 식당 게시판에 "인원 충원 요청" 쪽지가 붙었다.' },
@@ -708,12 +708,12 @@ export const TOUR = {
 };
 
 // 1장 끝 사진대지 "5년 뒤 ENK 마을" — 둘러보기 다음, 흐름도 앞.
-// 장소마다 2026년(처음 모습)·2030년 사진을 3D에서 찍어 나란히 두고, 아래에 보이는 사실(SPOT_FACTS 그대로)과
+// 장소마다 2027년(처음 모습)·2031년 사진을 3D에서 찍어 나란히 두고, 아래에 보이는 사실(SPOT_FACTS 그대로)과
 // 그 모습을 만든 결재(그 결정을 다르게 했으면 사진이 달라졌을 결정)를 붙인다. 이유·교훈 글은 쓰지 않는다.
 // shot: 그 변형일 때 찍을 3D 장면 · meter: 결재 대신 그 막대를 보여 준다(여러 결정이 쌓인 결과)
 export const RECAP = {
   title: '5년 뒤 ENK 마을',
-  same: '그대로',            // 2026년과 같은 모습인 칸에 찍는 고무도장
+  same: '그대로',            // 2027년과 같은 모습인 칸에 찍는 고무도장
   newsLabel: '전광판',
   places: [
     { id: 'factory', layer: 'factory', name: 'ENK 공장', fact: 'factory', shot: () => 'factory' },   // 연구동 크레인도 이 구도에 보인다
@@ -731,7 +731,7 @@ export const AHEAD = [
   { when: (f) => f.has('hiring_frozen'), text: '지친 직원들이 하나둘 회사를 떠난다' },
   { when: (f) => f.has('blame_partner'), text: '해솔정비가 다시 계약하지 않겠다고 한다' },
   { when: (f) => f.has('customer_lost'), text: '새 손님은 값을 깎아 달라고 한다. 해마다 20억 원을 덜 번다' },
-  { when: (f) => f.has('carbon_plan'), text: '수소 연구비가 해마다 25억 원씩 나간다. 2034년에 수소 공장을 지을지 정한다' },
+  { when: (f) => f.has('carbon_plan'), text: '수소 연구비가 해마다 25억 원씩 나간다. 2035년에 수소 공장을 지을지 정한다' },
   { when: (f) => f.has('water_faked'), text: '검사하는 날만 깨끗한 강물. 누군가 몰래 재 볼지도 모른다' },
   { when: (f) => f.has('carbon_faked'), text: '외국 손님에게 보낸 좋은 숫자. 언젠가 다시 확인한다' },
 ];
@@ -767,6 +767,21 @@ export const CASES_UI = {
   back: '실제 사례',                    // 카드 뒷면
   check: '확인',                        // 카드 앞면 아래 확인 칸
   report: '결산 보고서 다시 보기',
+};
+/** 5년마다 저장 (2026-12-24 사용자). {y} 저장한 해 · {n} 지워지는 결재 수 · {t} 저장한 시각 */
+export const SAVE_UI = {
+  save: '저장하기',
+  done: '{y}년까지 저장했다',
+  back: '저장한 곳으로',
+  ask: '{y}년 끝으로 돌아갈까?',
+  askFirst: '{y}년 처음으로 돌아갈까?',
+  lose: '저장한 뒤에 고른 결재 {n}개가 지워진다.',
+  loseNone: '저장한 뒤에 한 추천이 지워진다.',
+  keep: '비밀 목표와 모은 젤리는 그대로다.',
+  go: '돌아간다',
+  stay: '계속한다',
+  load: '저장한 곳부터 하기',
+  when: ['{y}년까지 했다', '{t} 저장'],
 };
 export const CASES = [
   { pic: 'fake_car', k: '배출가스 숫자를 꾸민 자동차 회사', when: '2015년 · 독일 폭스바겐',

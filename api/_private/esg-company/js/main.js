@@ -150,7 +150,7 @@ addEventListener('resize', resize);
 resize();
 
 if (WALK_ONLY) { document.body.classList.add('scene-walk'); walker.begin(last); }
-else story.start(q.has('at') ? { at: Number(q.get('at')), picks: PICKS } : null);   // 진행은 저장하지 않는다 — ?at 은 검사·개발용
+else story.start(q.has('at') ? { at: Number(q.get('at')), picks: PICKS } : null);   // ?at 은 검사·개발용
 
 const CALM = new Set(['title', 'roles', 'decide', 'advise', 'recap', 'flow', 'report']);   // 3D가 서류 뒤에서 천천히만 도는 화면
 let rendered = false, lastScreen = '';

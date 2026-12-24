@@ -2,20 +2,23 @@
    story.js — 3단계: 이야기 흐름 (태블릿 1대를 돌려 쓴다)
    타이틀 → 역할(네 장 다 펼침 + 팀 목표) → 1장 시작 → [넘겨 주세요 → 결재 서류] × 4
    (대표 결재 전에 환경팀·재무팀이 자기만 보는 자료를 보고 추천 도장)
-   → 2030 → 5년 동안 달라진 곳(카메라가 차례로 찾아감) → 사진대지 → 1장 흐름도
+   → 2031 → 5년 동안 달라진 곳(카메라가 차례로 찾아감) → 사진대지 → 1장 흐름도
    · 글은 전부 story/ch1.mjs에서 읽는다. 여기 있는 글자는 버튼 이름, "태블릿을 넘겨 주세요",
      서류 양식 칸 이름(담당·일자·제목·결재·끝·기간·맡은 일·팀 목표·자료)뿐
    · 모양은 실제 회사 서류를 따른다: 기안문(머리 표 + 제목 줄 + 가·나·다 + 끝. + 결재란),
      팀 보고서 표, 문서철 표지, 결재 대장. 팀 색은 도장에만, 펜으로 그린 동그라미는 볼펜색
    · 소리(5단계): 화면마다 효과음을 부른다(sound.play) — 도장·볼펜·서류·카드·연도·팀 호출음·카메라 바람·사진기.
      좋은/나쁜 결과를 알리는 소리는 없다. 마을이 바뀌는 소리·환경음은 main.js가 3D를 보고 낸다
-   · 진행은 저장하지 않는다(2026-12-06 사용자: "'이어서'는 없애줘"). 새로 고치면 타이틀부터.
+   · 저장은 5년마다 한 번(2026-12-24 사용자: "5년마다 저장하는 버튼이 있어서 학생들이 잘못 눌렀을 때 돌아갈 수 있게").
+     장 마지막 화면의 「저장하기」 → 그 장 안에서 잘못 고르면 「저장한 곳으로」. 저장은 한 칸뿐이고 결재 하나씩 되돌리지는 않는다.
+     새로 고치거나 창이 닫혀도 타이틀의 「저장한 곳부터 하기」로 돌아온다
      검사·개발용으로만 ?at=단계&picks=abca 로 그 차례에 바로 들어간다(화면엔 아무 표시 없음)
    ═══════════════════════════════════════════════════════════════ */
 import { GAME, START, CASH, CASH_TALKER, TEAM_TALKERS, TALK_UI, ROLES, ROLE_DUTY, ROLE_KEEP, KEEP_HEAD, TEAM_GOAL, WORLD_LAYERS, WORLD_START, WORLD_SIGNS, SPOT_FACTS, apply } from '../story/ch1.mjs';
 import * as C1 from '../story/ch1.mjs';
-import { CASES_UI } from '../story/ch1.mjs';
+import { CASES_UI, SAVE_UI } from '../story/ch1.mjs';
 import { GOALS, SECRET_UI, pctOf } from '../story/secrets.mjs';
+import { BONUS, DAYS, GIVE, JELLY_UI, RANKS, START_JELLY, drawDays } from '../story/jelly.mjs';   // 5년마다 젤리 시간 (2026-12-24 사용자)
 import { PICS } from '../story/pics.mjs';   // 사례 카드 그림 (2026-12-22 사용자)
 import * as C2 from '../story/ch2.mjs';
 import * as C3 from '../story/ch3.mjs';
@@ -52,6 +55,7 @@ const keepHTML = (team, d, s, cls = '') => {
           </section>`;
 };
 const HOLD = 600;                       // 도장: 이만큼 누르고 있어야 한다(실수로 눌리지 않게)
+const SAVE_KEY = 'company20.save.v1';
 const OLD_SAVE_KEY = 'esg-company.save.v1';   // 예전 판이 남긴 저장 — 처음 열 때 지운다
 /* ── 장(章) 목록 (2026-12-10 사용자: 2단계 설계 + 장마다 결산 보고서) ──
    1장 story/ch1.js · 2장 story/ch2.js. 지표·통장 규칙(CASH)·마을 규칙(WORLD_LAYERS)은 1장 파일 것을 이어 쓴다.
@@ -83,7 +87,7 @@ const ARROW = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11.
 const nextBtn = (cls = '') => `<button class="next ${cls}" type="button"><span>다음</span>${ARROW}</button>`;
 const PEN = '#2A3A86';                  // 볼펜 잉크(고른 줄 동그라미, 흐름도 선)
 
-/* ── 진행 순서: 역할 → 비밀 목표 → 장마다 [시작 → (넘겨 주세요 → 결재) × 4 → 끝 연도 → 둘러보기 → 사진대지 → 결재 대장 → 결산 보고서 → 진짜 세상에서는(실제 사례 카드)] ── */
+/* ── 진행 순서: 역할 → 비밀 목표 → 장마다 [시작 → (넘겨 주세요 → 결재) × 4 → 끝 연도 → 둘러보기 → 사진대지 → 결재 대장 → 결산 보고서 → 젤리 시간 → 진짜 세상에서는(실제 사례 카드)] ── */
 function buildSteps() {
   const st = [{ t: 'roles', ch: 0 }, { t: 'secret', ch: 0 }];   // secret: 팀마다 비밀 목표 봉투 (2026-12-21 사용자)
   for (const C of CHAPTERS) {
@@ -98,6 +102,7 @@ function buildSteps() {
       st.push({ t: 'decide', team: d.role, di, ch: C.ci });
     }
     for (const t of ['outro', 'tour', 'recap', 'flow', 'report']) st.push({ t, ch: C.ci });
+    st.push({ t: 'jelly', ch: C.ci });   // 2026-12-24 사용자: 5년이 끝날 때마다 젤리를 주고받는다
     if ((C.cases || []).length) st.push({ t: 'cases', ch: C.ci });   // 2026-12-20 사용자: 결산 보고서 다음에 뒤집힌 카드 → 눌러 보고 확인
   }
   st.push({ t: 'ending', ch: CHAPTERS.length - 1 });   // 20년 마지막 결산: 팀 목표 판정
@@ -147,7 +152,7 @@ function moneyMeterOf(picks, upto, now) {
 export function scoreOf(picks) {
   const SC = C4.SCORE;
   const { f } = computeState(picks);
-  const marks = CHAPTERS.map((c) => computeState(picks, c.ci).s);      // 장 끝 결산마다(2030·2035·2040·2045) 막대
+  const marks = CHAPTERS.map((c) => computeState(picks, c.ci).s);      // 장 끝 결산마다(2031·2036·2041·2046) 막대
   const parts = SC.parts.map((p) => { const v = marks.reduce((n, m) => n + m[p.k], 0); return { ...p, v, pts: Math.min(p.max, Math.round(v / (p.div * marks.length))) }; });
   const H = SC.honest;
   const minus = H.items.filter((x) => f.has(x.flag)).map((x) => { const late = (x.clear || []).some((c) => f.has(c)); return { k: x.k, late, pts: late ? H.late : H.minus }; });
@@ -271,7 +276,7 @@ function sinceText(sn) {
 }
 
 /* ── 3D 마을 ── */
-/** ci장 끝 마을 (ci가 -1이면 2026년 처음 모습) */
+/** ci장 끝 마을 (ci가 -1이면 2027년 처음 모습) */
 export function worldEndOf(picks, ci) {
   if (ci < 0) return { ...WORLD_START };
   const { s, f } = computeState(picks, ci);
@@ -340,6 +345,23 @@ export function secretAt(picks, goals, team, ci) {
   });
   return { pct: pctOf(p), now };
 }
+/* ── 젤리 (story/jelly.js) ── S.jelly.start 시작 젤리 · .adj 손으로 맞춘 것(다른 회사와 주고받은 것) · .rank 마지막 등수 젤리 { goal, i } · [장] = { goal: 보너스 개수, day: 그날 개수(−1도), open: 달력을 넘겼나, check: 막대를 봤나 } */
+const jellySum = (J) => Math.max(0, Object.values(J).reduce((n, x) => n + (x.goal || 0) + (x.day || 0), 0));
+/** 꽃가루: 위에서 n장이 나풀나풀 떨어지고 저절로 사라진다 (종이 밖에 있어 저장 그림에는 안 찍힌다) */
+const CONFETTI_INK = ['#C0392B', '#E09A2B', '#3F7F5A', '#3B6EA5', '#8A5BB0', '#F4EDDC'];
+function confetti(host, n, wait = 0) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const r = (a, b) => a + Math.random() * (b - a), box = document.createElement('div');
+  box.className = 'confetti'; box.setAttribute('aria-hidden', 'true');
+  box.innerHTML = Array.from({ length: n }, (_, i) => `<i style="left:${r(1, 98).toFixed(1)}%;width:${r(8, 13).toFixed(0)}px;height:${r(11, 18).toFixed(0)}px;background:${CONFETTI_INK[i % CONFETTI_INK.length]};--x:${r(-90, 90).toFixed(0)}px;--r:${r(300, 900).toFixed(0)}deg;--y:${r(180, 900).toFixed(0)}deg;animation-duration:${r(2.4, 4.2).toFixed(2)}s;animation-delay:${(wait + r(0, 1.1)).toFixed(2)}s"></i>`).join('');
+  host.appendChild(box);
+  setTimeout(() => box.remove(), (wait + 5.6) * 1000);
+}
+/** 개수 + 맞추는 단추(− ＋). 저장 그림에는 단추가 안 찍힌다 */
+const jellyCount = (n) => `<span class="jl-step"><button type="button" data-step="-1" aria-label="젤리 하나 빼기" data-html2canvas-ignore${n ? '' : ' disabled'}>−</button><strong>${n}${esc(JELLY_UI.unit)}</strong><button type="button" data-step="1" aria-label="젤리 하나 더하기" data-html2canvas-ignore>+</button></span>`;
+const JELLY_INK = ['#D9534A', '#E39A2D', '#5E9E4E', '#4A86C5', '#9A62B5'];
+const jellyBean = (i, cls = '') => `<svg class="jb${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21c-1-9 2-18 9-18s10 9 9 18z" fill="${JELLY_INK[i % JELLY_INK.length]}" stroke="#2B2722" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.5 13c.3-3 1.500-5.500 3.500-6.300" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2" stroke-linecap="round"/></svg>`;
+const jellyRow = (n, added = 0) => Array.from({ length: n }, (_, i) => jellyBean(i, i >= n - added ? ' new' : '')).join('');
 /** 누르고 있는 동안만 비밀 목표가 보이는 단추 (js 아래 watchPeek). ch를 주면 그 5년에 어땠는지도 */
 const peekBtn = (team, ch = null) => `<button class="sg-peek sg-btn" type="button" data-team="${team}"${ch == null ? '' : ` data-ch="${ch}"`}>${esc(SECRET_UI.peek)}</button>`;
 const pctBar = (pct, team) => `<span class="sg-bar t-${team}"><b style="width:${pct}%"></b></span>`;
@@ -551,7 +573,7 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
   const idpCache = new Map();   // 증명사진(결정마다 한 장)
 
   function fresh() {
-    return { v: 1, step: 0, picks: {}, recs: {}, cases: {}, goals: drawGoals(), seen: {} };   // cases[장] = 카드마다 0 뒤집힌 채 · 1 펼침 · 2 확인 (이번 판에서만, 보고서를 다시 봐도 남는다)
+    return { v: 1, step: 0, picks: {}, recs: {}, cases: {}, goals: drawGoals(), seen: {}, days: drawDays(), jelly: { start: { goal: START_JELLY } } };   // cases[장] = 카드마다 0 뒤집힌 채 · 1 펼침 · 2 확인 (이번 판에서만, 보고서를 다시 봐도 남는다)
   }
 
   function mount(name, cls, html) {
@@ -575,13 +597,71 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
     S.step = i;
     const st = STEPS[i];
     const from = onScreen;
-    ({ roles: showRoles, secret: showSecret, intro: showIntro, handoff: showHandoff, advise: showDoc, decide: showDoc, outro: showOutro, tour: showTour, recap: showRecap, flow: showFlow, report: showReport, cases: showCases, ending: showEnding })[st.t](st, from);
+    ({ roles: showRoles, secret: showSecret, intro: showIntro, handoff: showHandoff, advise: showDoc, decide: showDoc, outro: showOutro, tour: showTour, recap: showRecap, flow: showFlow, report: showReport, jelly: showJelly, cases: showCases, ending: showEnding })[st.t](st, from);
     if (st.t !== 'tour') world(worldOf(S.picks, st.ch));   // 화면이 고른 것을 정리한 뒤의 마을 모습 (되돌아온 서류는 고르기 전 모습). 둘러보기는 스스로 바꾼다
   }
   const advance = () => go(S.step + 1);
 
+  /* ═══════════ 저장 (2026-12-24 사용자) ═══════════
+     save = { v, at 저장한 때, ch 이 장의 시작으로 돌아간다(장 수면 마지막 결산), S 그때까지 고른 것 }. 한 칸뿐 — 다음 5년을 저장하면 앞의 것은 지워진다.
+     1장 시작은 저절로 저장한다(첫 5년에 잘못 눌러도 돌아갈 곳). 브라우저 저장이 막혀 있으면 이번 판 동안만 기억한다 */
+  let save = null;
+  const LAST = CHAPTERS.length;
+  const before = (ch) => DECISIONS.filter((d) => d.ci < ch);
+  const saveYear = (ch) => (ch ? CHAPTERS[ch - 1].y1 : CHAPTERS[0].y0);
+  function keepSave(ch, store = true) {
+    const ids = before(ch).map((d) => d.id), own = (o, id) => Object.fromEntries(Object.entries(o).filter(([k]) => ids.includes(id(k))));
+    save = JSON.parse(JSON.stringify({ v: 1, at: Date.now(), ch, S: { picks: own(S.picks, (k) => k), recs: own(S.recs, (k) => k.split(':')[0]), cases: S.cases, goals: S.goals, seen: S.seen, days: S.days, jelly: S.jelly } }));
+    if (store) try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* 막혀도 이번 판에는 save가 있다 */ }
+  }
+  /** 브라우저에 남은 저장. 게임이 바뀌어 맞지 않으면 없는 것으로 */
+  function readSave() {
+    try {
+      const x = JSON.parse(localStorage.getItem(SAVE_KEY)), Z = x.S;
+      const ok = x.v === 1 && Number.isInteger(x.ch) && x.ch >= 0 && x.ch <= LAST && Number.isFinite(x.at)
+        && before(x.ch).every((d) => d.options.some((o) => o.id === Z.picks[d.id]))
+        && TEAM_ORDER.every((t) => GOALS[t][Z.goals[t]])
+        && Z.days.length === LAST && Z.days.every((d) => DAYS[d.meter][d.i])
+        && Object.values(Z.jelly).every((j) => Number.isInteger(j.goal || 0) && Number.isInteger(j.day || 0))
+        && [Z.recs, Z.cases, Z.seen].every((o) => o && typeof o === 'object');
+      return ok ? x : null;
+    } catch (e) { return null; }
+  }
+  function loadSave() {
+    S = { ...fresh(), ...JSON.parse(JSON.stringify(save.S)) };
+    go(save.ch < LAST ? STEPS.findIndex((x) => x.t === 'intro' && x.ch === save.ch) : STEPS.length - 1);
+  }
+  /** 저장한 뒤 이 장에서 고른 결재 수 (추천만 했어도 돌아갈 것이 있다) */
+  const sinceSave = () => (save ? DECISIONS.filter((d) => d.ci >= save.ch && (d.id in S.picks || Object.keys(S.recs).some((k) => k.startsWith(d.id + ':')))).length : 0);
+  const backBtn = (cls) => (sinceSave() ? `<button class="${cls}" data-act="back" type="button">${esc(SAVE_UI.back)}</button>` : '');
+  /** 「저장한 곳으로」를 누르면 한 번 더 묻는다 */
+  function watchBack(el) {
+    el.querySelector('[data-act="back"]')?.addEventListener('click', () => {
+      sfx('tap');
+      const n = DECISIONS.filter((d) => d.ci >= save.ch && d.id in S.picks).length;
+      const box = document.createElement('div');
+      box.className = 'png-view back-view';
+      box.innerHTML = `<div class="bk-card paper" role="dialog" aria-modal="true"><h2>${esc(fill(save.ch ? SAVE_UI.ask : SAVE_UI.askFirst, { y: saveYear(save.ch) }))}</h2>
+        <p>${esc(n ? fill(SAVE_UI.lose, { n }) : SAVE_UI.loseNone)}</p><p>${esc(SAVE_UI.keep)}</p>
+        <div class="flow-acts"><button class="fa" data-b="go" type="button">${esc(SAVE_UI.go)}</button><button class="fa fa-next" data-b="no" type="button">${esc(SAVE_UI.stay)}</button></div></div>`;
+      const born = performance.now();
+      box.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-b]');
+        if (performance.now() - born < 450 || (!b && e.target !== box)) return;
+        box.remove();
+        if (b?.dataset.b === 'go') { sfx('rewind'); loadSave(); } else sfx('tap');
+      });
+      document.body.appendChild(box);
+    });
+  }
+
   /* ═══════════ 타이틀 ═══════════ */
+  const whenText = (ms) => {
+    const d = new Date(ms), hm = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+    return d.toDateString() === new Date().toDateString() ? hm : `${d.getMonth() + 1}월 ${d.getDate()}일 ${hm}`;
+  };
   function showTitle() {
+    const got = readSave(), old = got && got.ch > 0 ? got : null;   // 첫 5년을 못 마친 판은 「시작」으로
     setScene('title', (w, h) => (w > h ? [0.64, 0.52] : [0.5, 0.66]));
     const el = mount('title', '', `
       <div class="title-card paper">
@@ -590,8 +670,10 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
         <dl class="tc-row"><dt>기간</dt><dd class="tc-sub">${esc(GAME.sub)}</dd></dl>
         <div class="tc-actions">
           <button class="btn-seal" data-act="new" type="button"><span>시작</span></button>
+          ${old ? `<button class="tc-load" data-act="load" type="button"><b>${esc(SAVE_UI.load)}</b>${SAVE_UI.when.map((x) => `<span>${esc(fill(x, { y: saveYear(old.ch), t: whenText(old.at) }))}</span>`).join('')}</button>` : ''}
         </div>
       </div>`);
+    el.querySelector('[data-act="load"]')?.addEventListener('click', () => { sfx('stamp'); save = old; loadSave(); });
     world(worldOf({}, 0));
     el.querySelector('[data-act="new"]').addEventListener('click', () => { sfx('stamp'); S = fresh(); go(0); });
   }
@@ -632,7 +714,7 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
     const seenAll = () => TEAM_ORDER.every((t) => S.seen[t]);
     const el = mount('secret', '', `<div class="shade"></div>
       <div class="sg-wrap">
-        <header class="sg-head paper"><h1>${esc(SECRET_UI.title)}</h1><p>${esc(SECRET_UI.how)}</p><p>${esc(SECRET_UI.rule)}</p></header>
+        <header class="sg-head paper"><h1>${esc(SECRET_UI.title)}</h1><p>${esc(SECRET_UI.how)}</p><p>${esc(SECRET_UI.rule)}</p><p class="sg-jelly">${jellyBean(0)}${esc(fill(JELLY_UI.start, { n: START_JELLY }))}</p></header>
         <div class="sgs">${TEAM_ORDER.map((t, i) => `
           <button class="sg sg-peek t-${t}${S.seen[t] ? ' seen' : ''}" type="button" data-team="${t}" style="--i:${i}">
             <span class="sg-flap"></span>
@@ -649,7 +731,7 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
       b.querySelector('.sg-st').textContent = SECRET_UI.seen;
       next.hidden = !seenAll();
     }));
-    next.addEventListener('click', () => { sfx('tap'); advance(); });
+    next.addEventListener('click', () => { sfx('tap'); keepSave(0); advance(); });
   }
   /** 비밀 목표 단추(.sg-peek): 누르는 동안 가운데에 쪽지가 뜨고 떼면 사라진다. PEEK_READ 넘게 봤으면 'peeked' */
   const PEEK_READ = 900;
@@ -702,7 +784,7 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
   function showIntro(st) {
     const C = CHAPTERS[st.ch];
     setScene('intro', (w, h) => (w > h ? [0.62, 0.5] : [0.5, 0.36]));
-    const y0 = C.y0, yFrom = st.ch ? CHAPTERS[st.ch - 1].y1 : 2045;   // 1장은 20년 뒤에서 되감고, 2장부터는 앞 장 끝에서 넘어간다
+    const y0 = C.y0, yFrom = st.ch ? CHAPTERS[st.ch - 1].y1 : CHAPTERS[CHAPTERS.length - 1].y1;   // 1장은 20년 뒤에서 되감고, 2장부터는 앞 장 끝에서 넘어간다
     const el = mount('intro', '', `
       <div class="shade"></div>
       <div class="year" aria-hidden="true">${yFrom}</div>
@@ -712,7 +794,7 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
         <p class="cc-text">${esc(C.intro)}</p>
         <div class="cc-foot">${nextBtn()}</div>
       </div>`);
-    lapse?.(1500, st.ch ? 1 : -1);                         // 1장: 20년 뒤에서 2026년으로 되감는다 · 2장부터: 앞으로
+    lapse?.(1500, st.ch ? 1 : -1);                         // 1장: 20년 뒤에서 2027년으로 되감는다 · 2장부터: 앞으로
     rollYear(el.querySelector('.year'), yFrom, y0, 1500, () => {
       el.classList.add('ready');
       sfx('land'); sfx('chime', { kind: 'open', at: 0.12 });
@@ -740,7 +822,8 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
       <button class="big" type="button" aria-label="${esc(ROLES[team])}"><span class="echo"></span><span class="echo"></span><span class="press">${sealSVG(team, { ink: CREAM, rough: 0.75, rotate: -7, seed: 2 })}</span></button>
       <div class="who"><h1>${esc(ROLES[team])}</h1><p>태블릿을 넘겨 주세요</p>
         <div class="who-keep"><b>${esc(keepHead(team))}</b><span>${esc(ROLE_KEEP[team].text)}</span></div></div>
-      <div class="route">${route}</div>`);
+      <div class="route">${route}</div>${backBtn('back-chip')}`);
+    watchBack(el);
     sfx('call', { team, at: 0.22 });                       // 팀마다 다른 호출음
     if (fresh >= 0) sfx('pat', { at: 0.62 });
     const big = el.querySelector('.big');
@@ -1035,7 +1118,7 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
     next.addEventListener('click', () => { sfx('tap'); go(S.step); });
   }
 
-  /* ═══════════ 장 끝: 2030 ═══════════ */
+  /* ═══════════ 장 끝: 2031 ═══════════ */
   function showOutro(st) {
     const C = CHAPTERS[st.ch];
     setScene('overview', () => [0.5, 0.5]);
@@ -1046,7 +1129,8 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
       <div class="outro-card paper">
         <p>${sentences(C.outro)}</p>
         ${nextBtn()}
-      </div>`);
+      </div>${backBtn('back-chip')}`);
+    watchBack(el);
     lapse?.(1800, 1);                                      // 다섯 해가 지나간다: 구름·연기가 빨리 흐르다 제 빠르기로
     rollYear(el.querySelector('.year'), y0, y1, 1800, () => {
       el.classList.add('ready');
@@ -1058,14 +1142,14 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
   /* ═══════════ 5년 동안 달라진 곳: 카메라가 달라진 곳을 차례로 찾아간다 (학생은 걷지 않는다) ═══════════
      (2026-12-06 사용자 결정: "직접 이동하게 하지 말고, 바뀐 게 있으면 자동으로 카메라 시선 이동해서
       ~부분엔 ~ 때문에 ~ 이렇게 바뀌었다. 확인 누르면 또 시선 이동해서 ~. 직접 이동 빼고")
-     눈 깜빡임(어둡게) 동안 마을을 2026년 처음 모습으로 돌려 두고 → 한 곳마다: 카메라가 날아가고 →
-     도착하면 그곳만 2030년 모습으로 바뀌고 → 쪽지(장소 · 고른 팀과 선택지 · 바뀐 모습) → 「확인」 → 다음 곳.
-     마지막 「확인」이면 마을은 2030년 모습 그대로 사진대지로 */
+     눈 깜빡임(어둡게) 동안 마을을 2027년 처음 모습으로 돌려 두고 → 한 곳마다: 카메라가 날아가고 →
+     도착하면 그곳만 2031년 모습으로 바뀌고 → 쪽지(장소 · 고른 팀과 선택지 · 바뀐 모습) → 「확인」 → 다음 곳.
+     마지막 「확인」이면 마을은 2031년 모습 그대로 사진대지로 */
   const TOUR_FRAME = (w, h) => (w > h ? [0.33, 0.5] : [0.5, 0.27]);   // 쪽지가 태블릿은 오른쪽, 폰은 아래
   const TOUR_BLINK = 320;      // 어두워지는 데 걸리는 때 (이때 마을을 처음 모습으로 돌린다)
   function showTour(st) {
     const C = CHAPTERS[st.ch], TR = C.tour;
-    const base = worldEndOf(S.picks, st.ch - 1);               // 이 장 처음 모습 (1장은 2026년, 2장은 1장 끝)
+    const base = worldEndOf(S.picks, st.ch - 1);               // 이 장 처음 모습 (1장은 2027년, 2장은 1장 끝)
     const stops = tourOf(S.picks, st.ch);
     const { s } = computeState(S.picks, st.ch);
     const dots = stops.length > 1 ? `<span class="tw-dots">${stops.map(() => '<i></i>').join('')}</span>` : '';
@@ -1122,7 +1206,7 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
       const val = x.p.set ? x.p.set(cur[x.p.layer], x.v) : x.v;   // 쪽지와 같은 계산(tourOf)으로
       cur[x.p.layer] = val;
       el.dataset.flying = x.p.id;
-      world({ [x.p.layer]: val }, { animate: true, delay: first ? 0.9 : 1.25 });   // 카메라가 닿을 즈음 그곳만 2030년으로
+      world({ [x.p.layer]: val }, { animate: true, delay: first ? 0.9 : 1.25 });   // 카메라가 닿을 즈음 그곳만 2031년으로
       later(first ? 1600 : 2100, () => showCard(x));
     }
     ok.addEventListener('click', () => {
@@ -1132,14 +1216,14 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
       if (k + 1 < Math.max(1, stops.length)) visit(k + 1);
       else advance();
     });
-    sfx('rewind');                                               // 눈 깜빡이는 사이 2026년으로 되감긴다
-    later(TOUR_BLINK, () => {                                    // 깜빡이는 사이 마을을 2026년으로 되돌리고 첫 곳으로
+    sfx('rewind');                                               // 눈 깜빡이는 사이 2027년으로 되감긴다
+    later(TOUR_BLINK, () => {                                    // 깜빡이는 사이 마을을 2027년으로 되돌리고 첫 곳으로
       world(base);
       visit(0);
     });
   }
 
-  /* ═══════════ 사진대지 "5년 뒤 ENK 마을": 장소마다 2026 → 2030 사진 + 보이는 사실 + 그 모습을 만든 결재 ═══════════ */
+  /* ═══════════ 사진대지 "5년 뒤 ENK 마을": 장소마다 2027 → 2031 사진 + 보이는 사실 + 그 모습을 만든 결재 ═══════════ */
   // (Frostpunk 끝 화면·Headliner 귀갓길처럼 "내 결정 → 마을 모습"을 한 장에서 잇는다. 사진은 지금 3D에서 바로 찍는다)
   function showRecap(st) {
     const C = CHAPTERS[st.ch], RECAP = C.recap;
@@ -1183,7 +1267,7 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
     sfx('paper');
     el.querySelector('.next').addEventListener('click', () => { sfx('tap'); advance(); });
     if (!snap) return;
-    // 사진: 2026년은 처음 모습으로 잠깐 바꿔 한꺼번에(화면에 안 보이게) · 2030년은 한 장씩 차례로 "현상"된다
+    // 사진: 2027년은 처음 모습으로 잠깐 바꿔 한꺼번에(화면에 안 보이게) · 2031년은 한 장씩 차례로 "현상"된다
     const figs = [...el.querySelectorAll('.pc')];
     const shots = RECAP.places.map((p) => p.shot(final[p.layer]));
     snap(shots.map((shot) => ({ shot, w: 240, h: 135 })), base).forEach((c, i) => figs[i].querySelector('.ph-was').prepend(c));
@@ -1230,6 +1314,7 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
         <footer class="flow-foot">
           <div class="fmeters">${METERS.map((m) => `<span class="fm${s[m.k] >= TEAM_GOAL.lines[m.k] ? ' over' : ''}"><em>${m.label}</em>${miniBar(m.k, s[m.k], TEAM_GOAL.lines[m.k])}</span>`).join('')}</div>
           <div class="flow-acts">
+            ${backBtn('fa')}
             <button class="fa" data-act="tour" type="button">${esc(C.tour.again)}</button>
             <button class="fa fa-next" data-act="next" type="button">결산 보고서 ${ARROW}</button>
           </div>
@@ -1238,6 +1323,7 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
     requestAnimationFrame(() => el.classList.add('drawn'));      // 고른 칸에 도장이 위에서부터 차례로 찍힌다
     sfx('paper');
     C.decisions.forEach((d, di) => { if (S.picks[d.id]) sfx('stamp', { at: 0.3 + di * 0.28 }); });   // 칸마다 "탁" (CSS 도장과 같은 박자)
+    watchBack(el);
     el.querySelector('[data-act="tour"]').addEventListener('click', () => { sfx('tap'); go(STEPS.findIndex((x) => x.t === 'tour' && x.ch === st.ch)); });
     el.querySelector('[data-act="next"]').addEventListener('click', () => { sfx('tap'); advance(); });
   }
@@ -1375,7 +1461,7 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
         <footer class="flow-foot report-foot">
           <div class="flow-acts">
             <button class="fa" data-act="home" type="button">처음으로</button>
-            <button class="fa fa-next" data-act="next" type="button">${STEPS[S.step + 1]?.t === 'cases' ? esc(CASES_UI.button) : nextC ? `${esc(nextC.no)} 시작` : esc(C.ending.button)} ${ARROW}</button>
+            <button class="fa fa-next" data-act="next" type="button">${STEPS[S.step + 1]?.t === 'jelly' ? esc(JELLY_UI.button) : nextC ? `${esc(nextC.no)} 시작` : esc(C.ending.button)} ${ARROW}</button>
           </div>
         </footer>
       </article>`);
@@ -1383,6 +1469,113 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
     sfx('paper');
     el.querySelector('[data-act="home"]').addEventListener('click', () => { sfx('tap'); showTitle(); });
     el.querySelector('[data-act="next"]')?.addEventListener('click', () => { sfx('stamp'); advance(); });
+  }
+
+  /* ═══════════ 젤리 시간: 결산 보고서 다음 (story/jelly.js, 2026-12-24 사용자) ═══════════
+     왼쪽: 비밀 목표를 100% 이룬 팀 수로 보너스 → 할 일을 하고 「받았다」
+     오른쪽: 달력을 넘긴다 → 무슨 날 → 막대 보기 → 선 이상이면 다른 회사에서 받거나 겨뤄서 뺏기, 아니면 1개 주기
+     둘 다 끝나야 다음 단추가 나온다. 한 일은 이번 판 동안 남아서 보고서를 다시 보고 와도 두 번 받지 못한다 */
+  /** 다른 회사와 주고받은 만큼 손으로 맞추기 (0개 아래로는 안 내려간다) */
+  function stepJelly(d) {
+    if (d < 0 && !jellySum(S.jelly)) return;
+    S.jelly.adj = { goal: (S.jelly.adj?.goal || 0) + d };
+    sfx(d > 0 ? 'jelly' : 'tap');
+  }
+  function showJelly(st) {
+    const C = CHAPTERS[st.ch], E = money(S.picks).ends[st.ch], U = JELLY_UI;
+    if (!E) { go(STEPS.findIndex((x) => x.t === 'flow' && x.ch === st.ch)); return; }
+    setScene('title', () => [0.5, 0.5]);
+    S.jelly[st.ch] = S.jelly[st.ch] || {};
+    const J = S.jelly[st.ch], day = S.days[st.ch], D = DAYS[day.meter][day.i];
+    const { s } = computeState(S.picks, st.ch), v = s[day.meter], line = TEAM_GOAL.lines[day.meter], ok = v >= line;
+    const pcts = TEAM_ORDER.map((t) => secretAt(S.picks, S.goals, t, st.ch).pct), teams = pcts.filter((x) => x === 100).length;
+    const B = BONUS.find((x) => teams >= x.min), lastCh_ = st.ch === CHAPTERS.length - 1;
+    const V = { co: C1.COMPANY.name, cash: won(E.end.cash), n: teams, meter: METER_NAME[day.meter], line };
+    const T = (x) => esc(fill(x, V));
+    const todo = (L) => `<ol class="jl-todo">${L.map((x) => `<li>${T(x)}</li>`).join('')}</ol>`;
+    const act = (key, label, done) => (done ? `<p class="jl-done"><span class="cz-box">${CHECK}</span>${esc(label)}</p>` : `<button class="fa fa-next jl-act" data-j="${key}" type="button">${esc(label)}</button>`);
+    const el = mount('jelly', 'scr-report', `
+      <div class="shade"></div>
+      <article class="report jl-sheet paper">
+        <header class="flow-head">
+          <div class="org">${companyMark('#2C4F6B')}<span>${esc(C1.COMPANY.name)}</span></div>
+          <div class="fh-t"><span class="fh-no">${C.y1}년 ${esc(C.no)} 끝</span><h1>${esc(U.title)}</h1></div>
+        </header>
+        <div class="jl-jar"></div>
+        <div class="jl-two"><section class="jl-c jl-goal"></section><section class="jl-c jl-day"></section></div>
+        <footer class="flow-foot report-foot">
+          <div class="flow-acts">
+            <button class="fa" data-act="report" type="button">${esc(CASES_UI.report)}</button>
+            <button class="fa fa-next" data-act="next" type="button" hidden>${STEPS[S.step + 1]?.t === 'cases' ? esc(CASES_UI.button) : esc(C.ending ? C.ending.button : U.button)} ${ARROW}</button>
+          </div>
+        </footer>
+      </article>`);
+    const jar = el.querySelector('.jl-jar'), goalC = el.querySelector('.jl-goal'), dayC = el.querySelector('.jl-day'), next = el.querySelector('[data-act="next"]');
+    const total = () => jellySum(S.jelly);
+    let shownAt = performance.now(), wait = 700;                       // 화면이 바뀐 바로 뒤 두 번 눌린 것은 안 센다
+    const drawJar = (added = 0) => {
+      jar.innerHTML = `<b>${esc(U.have)}</b><span class="jl-row">${jellyRow(total(), added)}</span>${jellyCount(total())}<em>${esc(U.keep)}</em>`;
+      next.hidden = !(J.goal != null && J.day != null);
+    };
+    const drawGoal = (anim) => {
+      goalC.className = `jl-c jl-goal${anim ? ' in' : ''}${J.goal != null ? ' done' : ''}`;
+      goalC.innerHTML = `<h2>${esc(U.bonus)}</h2>
+        <div class="jl-teams">${TEAM_ORDER.map((t, i) => `<div class="jl-t t-${t}${pcts[i] === 100 ? ' ok' : ''}" style="--i:${i}"><span class="sg-seal">${sealSVG(t, { ink: INK[t], rough: 0.5, seed: 91 + i })}</span><b>${pcts[i]}%</b></div>`).join('')}</div>
+        <p class="jl-k${B.jelly ? ' good' : ''}">${T(teams ? B.k : B.none || B.k)}</p>
+        ${todo(lastCh_ && B.last ? B.last : B.todo)}
+        ${act('goal', B.jelly ? fill(U.get, { n: B.jelly }) : U.shout, J.goal != null)}`;
+    };
+    const drawDay = (anim) => {
+      const locked = J.goal == null, give = J.day != null ? -J.day : Math.min(GIVE, total()), K = D.ok;
+      dayC.className = `jl-c jl-day${locked ? ' locked' : ''}${anim ? ' ' + anim : ''}${J.day != null ? ' done' : ''}${J.open ? ' open' : ''}`;
+      if (!J.open) {
+        dayC.innerHTML = `<h2>${esc(U.day)}</h2><button class="jl-cal" type="button" data-j="open"${locked ? ' disabled' : ''}><i></i><b>?</b><span>${esc(U.flip)}</span></button>`;
+        return;
+      }
+      const done = J.day != null, got = fill(K.duel ? U.win : U.get, { n: K.n });
+      const okAct = !K.duel ? act('day', got, done) : done ? act('day', J.day ? got : U.lose, true)
+        : `<div class="jl-duel">${act('day', got)}<button class="fa jl-act" data-j="lose" type="button">${esc(U.lose)}</button></div>`;
+      dayC.innerHTML = `<h2>${esc(U.day)}</h2>
+        <div class="jl-page"><i></i><span>${esc(D.date)}</span><b>${esc(D.k)}</b>${anim === 'flip' ? '<div class="jl-tear"><i></i><b>?</b></div>' : ''}</div>
+        <p class="jl-rule">${sentences(fill(U.rule, V))}</p>
+        ${J.check ? `<div class="jl-bar"><em>${METER_NAME[day.meter]}</em>${miniBar(day.meter, v, line)}<b>${v}</b><strong class="${ok ? 'ok' : 'no'}">${esc(ok ? U.over : U.under)}</strong></div>
+        <div class="jl-res">${todo(ok ? K.todo : give ? D.no : [D.no[0], U.empty])}${ok ? `<p class="jl-left">${esc(U.left)}</p>` : ''}
+        ${ok ? okAct : act('day', give ? fill(U.give, { n: give }) : U.shout, done)}</div>`
+    : `<button class="fa fa-next jl-act" data-j="check" type="button">${esc(U.check)}</button>`}`;
+    };
+    drawJar(); drawGoal(J.goal == null); drawDay();
+    requestAnimationFrame(() => el.classList.add('drawn'));
+    sfx('paper');
+    if (J.goal == null) { TEAM_ORDER.forEach((_, i) => sfx('stamp', { at: 0.5 + i * 0.3 })); if (teams === 4) sfx('fanfare', { at: 1.8 }); wait = 1700; }
+    const see = (n) => { const r = n.getBoundingClientRect(), R = n.closest('.report').getBoundingClientRect(); if (r.bottom > R.bottom || r.top < R.top) n.scrollIntoView({ block: 'nearest' }); };
+    jar.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-step]');
+      if (b) { stepJelly(Number(b.dataset.step)); drawJar(b.dataset.step === '1' ? 1 : 0); }
+    });
+    el.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-j]');
+      if (!b || b.disabled || performance.now() - shownAt < wait) return;
+      const j = b.dataset.j;
+      shownAt = performance.now(); wait = 700;
+      if (j === 'goal' && J.goal == null) {
+        J.goal = B.jelly; drawGoal(); drawDay('ready'); drawJar(B.jelly);
+        sfx('pen'); for (let i = 0; i < B.jelly; i++) sfx('jelly', { at: 0.15 + i * 0.13 });
+        see(dayC);
+      } else if (j === 'open' && J.goal != null) {
+        J.open = true; drawDay('flip'); sfx('flip'); see(dayC);
+      } else if (j === 'check' && J.open) {
+        J.check = true; drawDay('check'); wait = 1800;
+        sfx('whoosh'); sfx('stamp', { at: 1.15 }); if (ok) sfx('fanfare', { at: 1.35 });
+        see(dayC);
+      } else if ((j === 'day' || (j === 'lose' && ok && D.ok.duel)) && J.check && J.day == null) {
+        J.day = !ok ? -Math.min(GIVE, total()) : j === 'day' ? D.ok.n : 0;
+        drawDay(); drawJar(Math.max(0, J.day));
+        sfx('pen'); for (let i = 0; i < Math.abs(J.day); i++) sfx('jelly', { at: 0.15 + i * 0.13 });
+        see(next);
+      }
+    });
+    el.querySelector('[data-act="report"]').addEventListener('click', () => { sfx('tap'); go(STEPS.findIndex((x) => x.t === 'report' && x.ch === st.ch)); });
+    next.addEventListener('click', () => { if (next.hidden) return; sfx('stamp'); advance(); });
   }
 
   /* ═══════════ 진짜 세상에서는: 결산 보고서 다음 — 이 장 결재와 닮은 실제 일 (story/ch*.mjs CASES, 글은 ch1 CASES_UI) ═══════════
@@ -1399,6 +1592,7 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
     setScene('title', () => [0.5, 0.5]);
     const mark = (S.cases[st.ch] = S.cases[st.ch] || L.map(() => 0));
     const all = () => mark.every((m) => m === 2);
+    const saved = () => save?.ch === st.ch + 1;              // 5년이 끝났으니 저장하고 나서 다음 장으로 (2026-12-24 사용자)
     const nextC = CHAPTERS[st.ch + 1];
     const cards = L.map((x, i) => `
           <li class="cz${mark[i] ? ' open still' : ''}${mark[i] === 2 ? ' done' : ''}" style="--i:${i}" data-i="${i}">
@@ -1427,14 +1621,16 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
         <footer class="flow-foot report-foot">
           <div class="flow-acts">
             <button class="fa" data-act="report" type="button">${esc(CASES_UI.report)}</button>
-            <button class="fa fa-next" data-act="next" type="button"${all() ? '' : ' hidden'}>${nextC ? `${esc(nextC.no)} 시작` : esc(C.ending.button)} ${ARROW}</button>
+            <button class="fa fa-next fa-save" data-act="save" type="button"${all() && !saved() ? '' : ' hidden'}>${esc(SAVE_UI.save)}</button>
+            <p class="sv-done"${saved() ? '' : ' hidden'}><span class="cz-box">${CHECK}</span>${esc(fill(SAVE_UI.done, { y: C.y1 }))}</p>
+            <button class="fa fa-next" data-act="next" type="button"${all() && saved() ? '' : ' hidden'}>${nextC ? `${esc(nextC.no)} 시작` : esc(C.ending.button)} ${ARROW}</button>
           </div>
         </footer>
       </article>`);
     requestAnimationFrame(() => el.classList.add('drawn'));
     sfx('paper');
     mark.forEach((m, i) => { if (!m) sfx('deal', { at: 0.14 + i * 0.11 }); });   // 뒤집힌 카드가 한 장씩 놓인다(dealIn과 같은 박자)
-    const sheet = el.querySelector('.cz-sheet'), next = el.querySelector('[data-act="next"]');
+    const sheet = el.querySelector('.cz-sheet'), next = el.querySelector('[data-act="next"]'), sv = el.querySelector('[data-act="save"]');
     const openedAt = [];
     const upAt = (btn) => { let t = null; btn.addEventListener('pointerup', (e) => { t = evTime(e); }); return (e) => { const x = t ?? evTime(e); t = null; return x; }; };
     el.querySelectorAll('.cz').forEach((li) => {
@@ -1454,20 +1650,30 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
         li.classList.add('done'); ok.setAttribute('aria-pressed', 'true');
         sfx('pen');
         if (!all()) return;
-        next.hidden = false; sheet.classList.add('all');
+        const go1 = saved() ? next : sv;
+        go1.hidden = false; sheet.classList.add('all');
         // 다음 장 단추가 화면 밖(폰에서 위 카드부터 확인했을 때)이면 그쪽으로 밀어 보여 준다
-        const R = sheet.getBoundingClientRect(), b = next.getBoundingClientRect();
-        if (b.bottom > R.bottom || b.top < R.top) next.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        const R = sheet.getBoundingClientRect(), b = go1.getBoundingClientRect();
+        if (b.bottom > R.bottom || b.top < R.top) go1.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       });
     });
     el.querySelector('[data-act="report"]').addEventListener('click', () => { sfx('tap'); go(STEPS.findIndex((x) => x.t === 'report' && x.ch === st.ch)); });
-    next.addEventListener('click', () => { if (!all()) return; sfx('stamp'); advance(); });
+    let savedAt = 0;
+    sv.addEventListener('click', () => {
+      if (!all() || saved()) return;
+      keepSave(st.ch + 1); savedAt = performance.now();
+      sfx('stamp');
+      sv.hidden = true; next.hidden = false; el.querySelector('.sv-done').hidden = false;
+      const R = sheet.getBoundingClientRect(), b = next.getBoundingClientRect();
+      if (b.bottom > R.bottom || b.top < R.top) next.scrollIntoView({ block: 'nearest' });   // 폰: 「저장했다」 한 줄이 생겨 다음 단추가 아래로 밀린다
+    });
+    next.addEventListener('click', () => { if (!all() || !saved() || performance.now() - savedAt < 500) return; sfx('stamp'); advance(); });
   }
 
   /* ═══════════ 20년 마지막 결산: 팀 목표 판정 (4장 결산 보고서 다음, story/ch4.js ENDING) ═══════════
      ① 팀 목표: 네 막대가 선 위인가 → 지켰다 / 다 못 지켰다
-     ② 20년 동안 막대: 2026 · 2030 · 2035 · 2040 · 2045
-     ③ 20년 동안 회사 돈: 2026년 처음 ↔ 2045년 끝
+     ② 20년 동안 막대: 2027 · 2031 · 2036 · 2041 · 2046
+     ③ 20년 동안 회사 돈: 2027년 처음 ↔ 2046년 끝
      ④ 비밀 목표 공개: 팀마다 무엇이었고 얼마나 이뤘나 (story/secrets.js)
      ⑤ 20년이 알려 준 것: 세 줄 + 마지막 한 줄 */
   function showEnding(st) {
@@ -1508,6 +1714,14 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
       .map((k) => { const p = sco.parts.find((x) => x.k === k); return { k, r: p.pts / p.max }; })
       .sort((x, y) => y.r - x.r)[0]?.k || null;
     const TT = C4.TITLE.list.find((t) => t.when({ s, line: lines, pass, debt: E.end.debt, sco, best, fakes: sco.honest.minus.filter((m) => !m.late).length }));
+    const enJelly = () => { const n = jellySum(S.jelly); return `<b>${esc(JELLY_UI.end)}</b><span class="jl-row">${jellyRow(n)}</span>${jellyCount(n)}${S.jelly.rank ? `<em>${esc(JELLY_UI.share)}</em>` : ''}`; };
+    // 다른 회사와 점수 비교 → 등수 젤리. 잘못 누르면 「다시 고르기」. 저장 그림에는 1~3등만 찍힌다
+    const enRank = () => {
+      const U = JELLY_UI, R = S.jelly.rank && RANKS[S.jelly.rank.i];
+      if (!R) return `<div class="er-t"><b>${esc(U.rank)}</b><p>${esc(U.rankHow)}</p></div><div class="er-b">${RANKS.map((x, i) => `<button class="er-k" type="button" data-rank="${i}"><b>${esc(x.k)}</b>${x.n ? `<span>${Array.from({ length: x.n }, (_, j) => jellyBean(j)).join('')}</span>` : ''}</button>`).join('')}</div>`;
+      return `<div class="er-t"><b>${esc(fill(R.n ? U.rankWon : U.rankAll, R))}</b><p>${esc(fill(R.n ? U.rankGot : U.rankClap, R))}</p></div><button class="fa er-re" type="button" data-rank="re" data-html2canvas-ignore>${esc(U.rankAgain)}</button>`;
+    };
+    const rankIgnore = (n) => n.toggleAttribute('data-html2canvas-ignore', !(S.jelly.rank && S.jelly.rank.goal));
     // 비밀 목표 공개: 5년마다 이룬 정도 네 번과 그 평균
     const secretRows = TEAM_ORDER.map((t) => {
       const g = goalOf(S.goals, t), r = CHAPTERS.map((c) => secretAt(S.picks, S.goals, t, c.ci).pct);
@@ -1535,6 +1749,8 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
               <div class="sc-parts">${scParts}</div>
             </div>
             <div class="en-title"><span class="et-l">${esc(C4.TITLE.label)}</span><b>${esc(TT.k)}</b><span class="et-why">${esc(TT.why)}</span></div>
+            <div class="en-rank">${enRank()}</div>
+            <div class="en-jelly">${enJelly()}</div>
           </section>
           <section class="rp-sec en-goal">
             <h2><span>2</span>팀 목표</h2>
@@ -1571,9 +1787,28 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
       </article>`);
     requestAnimationFrame(() => el.classList.add('drawn'));
     sfx('paper'); sfx('stamp', { at: 0.9 });
+    if (!S.jelly.rank) { confetti(el, 46, 0.5); sfx('fanfare', { at: 1.2 }); }   // 점수가 나올 때 꽃가루 (등수를 고른 뒤 다시 보면 안 뿌린다)
     el.querySelector('[data-act="report"]').addEventListener('click', () => { sfx('tap'); go(STEPS.findIndex((x) => x.t === 'report' && x.ch === st.ch)); });
     el.querySelector('[data-act="home"]').addEventListener('click', () => { sfx('tap'); showTitle(); });
     const pngBtn = el.querySelector('[data-act="png"]');
+    const ej = el.querySelector('.en-jelly');
+    ej.addEventListener('click', (e) => { const b = e.target.closest('[data-step]'); if (b) { stepJelly(Number(b.dataset.step)); ej.innerHTML = enJelly(); } });
+    const er = el.querySelector('.en-rank');
+    let rankAt = 0;                                             // 두 번 눌린 것은 안 센다
+    rankIgnore(er);
+    er.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-rank]');
+      if (!b || performance.now() - rankAt < 500) return;
+      rankAt = performance.now();
+      const R = RANKS[b.dataset.rank];
+      if (R) { S.jelly.rank = { goal: R.n, i: Number(b.dataset.rank) }; sfx('stamp'); } else { delete S.jelly.rank; sfx('tap'); }
+      er.innerHTML = enRank(); ej.innerHTML = enJelly(); rankIgnore(er);
+      er.classList.toggle('won', !!R);
+      if (!R) return;
+      if (R.n) sfx('fanfare', { at: 0.2 });
+      for (let i = 0; i < R.n; i++) sfx('jelly', { at: 0.5 + i * 0.13 });
+      confetti(el, R.n ? 16 + R.n * 18 : 16);
+    });
     pngBtn.addEventListener('click', () => { sfx('tap'); saveEndingPNG(el.querySelector('.report'), `ML제철_20년결산_${TT.k.replace(/\s+/g, '')}_${sco.total}점.png`, pngBtn); });
   }
 
@@ -1585,7 +1820,13 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
       S = { ...fresh(), picks: picksFromCode(jump.picks) };
       const g = new URLSearchParams(location.search).get('goals');   // ?goals=0120 대표·환경·인사·재무 순서로 몇 번째 비밀 목표
       if (g) TEAM_ORDER.forEach((t, i) => { S.goals[t] = Math.min(GOALS[t].length - 1, Number(g[i]) || 0); });
-      go(Math.max(0, Math.min(STEPS.length - 1, Math.trunc(jump.at))));
+      // ?days=people0,env1,trust0,money1 장마다 무슨 날 · ?jelly=7 지금까지 모은 젤리
+      const q = new URLSearchParams(location.search), dy = q.get('days');
+      if (dy) dy.split(',').forEach((x, i) => { const m = x.slice(0, -1); if (DAYS[m] && i < S.days.length) S.days[i] = { meter: m, i: Number(x.slice(-1)) % DAYS[m].length }; });
+      if (q.get('jelly')) S.jelly = { start: { goal: Math.max(0, Number(q.get('jelly')) || 0) } };
+      const at = Math.max(0, Math.min(STEPS.length - 1, Math.trunc(jump.at)));
+      keepSave(STEPS[at].ch, false);                       // 검사용: 그 장 시작에 저장한 것으로(브라우저에는 안 남긴다)
+      go(at);
     },
     resize() { if (onScreen === 'decide' || onScreen === 'advise') fitDoc(); },
     /** 점검용: 지금 상태 */

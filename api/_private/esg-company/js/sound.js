@@ -216,6 +216,8 @@ export const SFX = {
     return 0.15;
   },
   /** 글자 단추(다음·확인·다시 보기) */
+  jelly(ac, out, at) { tone(ac, out, at, { f: 300, f2: 760, glide: 0.07, a: 0.004, peak: 0.14, d: 0.12 }); return 0.2; },   // 젤리가 통에 톡 (2026-12-24)
+  fanfare(ac, out, at) { [523, 659, 784, 1047].forEach((f, i) => mallet(ac, out, at + i * 0.12, f, 0.13)); return 1; },   // 상 받는 소리
   tap(ac, out, at) {
     tone(ac, out, at, { type: 'triangle', f: 1300, f2: 800, a: 0.002, peak: 0.07, d: 0.03 });
     nz(ac, out, at, { ft: 'highpass', f: 4000, peak: 0.05, d: 0.015 });
@@ -233,13 +235,13 @@ export const SFX = {
     nz(ac, out, at + 0.03, { kind: 'pink', f: 600, f2: 2400, q: 0.7, a: 0.05, peak: 0.09, d: 0.2 });
     return 0.3;
   },
-  /** 숫자 넘김 "틱" (1장 시작: 2045 → 2026) */
+  /** 숫자 넘김 "틱" (1장 시작: 2046 → 2027) */
   tick(ac, out, at, o = {}) {
     tone(ac, out, at, { type: 'triangle', f: 2200 + ((o.i || 0) % 3) * 140, a: 0.001, peak: 0.06, d: 0.012 });
     nz(ac, out, at, { ft: 'highpass', f: 5000, peak: 0.06, d: 0.01 });
     return 0.03;
   },
-  /** 달력 한 장 넘김 (장 끝: 2026 → 2030, 한 해에 한 장) */
+  /** 달력 한 장 넘김 (장 끝: 2027 → 2031, 한 해에 한 장) */
   flip(ac, out, at) {
     nz(ac, out, at, { kind: 'pink', f: 2500, f2: 900, q: 0.8, a: 0.01, peak: 0.32, d: 0.1 });
     tone(ac, out, at + 0.07, { type: 'triangle', f: 900, f2: 500, a: 0.001, peak: 0.06, d: 0.03 });
@@ -267,7 +269,7 @@ export const SFX = {
     s.start(at, 0.3); s.stop(at + dur + 0.05);
     return dur;
   },
-  /** 둘러보기 시작: 눈 깜빡이는 사이 마을이 2026년으로 되감긴다 */
+  /** 둘러보기 시작: 눈 깜빡이는 사이 마을이 2027년으로 되감긴다 */
   rewind(ac, out, at) {
     tone(ac, out, at, { type: 'sawtooth', f: 520, f2: 110, glide: 0.45, a: 0.02, peak: 0.045, d: 0.43, lp: 900 });
     const s = ac.createBufferSource(), g = vca(ac);
