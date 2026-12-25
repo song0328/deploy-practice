@@ -18,7 +18,7 @@ import { GAME, START, CASH, CASH_TALKER, TEAM_TALKERS, TALK_UI, ROLES, ROLE_DUTY
 import * as C1 from '../story/ch1.mjs';
 import { CASES_UI, SAVE_UI } from '../story/ch1.mjs';
 import { GOALS, SECRET_UI, pctOf } from '../story/secrets.mjs';
-import { BONUS, DAYS, GIVE, JELLY_UI, RANKS, START_JELLY, drawDays } from '../story/jelly.mjs';   // 5년마다 젤리 시간 (2026-12-24 사용자)
+import { BONUS, DAYS, GIVE, JELLY_UI, RANKS, START_JELLY, drawDays } from '../story/jelly.mjs';   // 5년마다 정부 지원금 (2026-12-25 사용자, 전에는 젤리 시간)
 import { PICS } from '../story/pics.mjs';   // 사례 카드 그림 (2026-12-22 사용자)
 import * as C2 from '../story/ch2.mjs';
 import * as C3 from '../story/ch3.mjs';
@@ -87,7 +87,7 @@ const ARROW = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11.
 const nextBtn = (cls = '') => `<button class="next ${cls}" type="button"><span>다음</span>${ARROW}</button>`;
 const PEN = '#2A3A86';                  // 볼펜 잉크(고른 줄 동그라미, 흐름도 선)
 
-/* ── 진행 순서: 역할 → 비밀 목표 → 장마다 [시작 → (넘겨 주세요 → 결재) × 4 → 끝 연도 → 둘러보기 → 사진대지 → 결재 대장 → 결산 보고서 → 젤리 시간 → 진짜 세상에서는(실제 사례 카드)] ── */
+/* ── 진행 순서: 역할 → 비밀 목표 → 장마다 [시작 → (넘겨 주세요 → 결재) × 4 → 끝 연도 → 둘러보기 → 사진대지 → 결재 대장 → 결산 보고서 → 정부 지원금 → 진짜 세상에서는(실제 사례 카드)] ── */
 function buildSteps() {
   const st = [{ t: 'roles', ch: 0 }, { t: 'secret', ch: 0 }];   // secret: 팀마다 비밀 목표 봉투 (2026-12-21 사용자)
   for (const C of CHAPTERS) {
@@ -102,7 +102,7 @@ function buildSteps() {
       st.push({ t: 'decide', team: d.role, di, ch: C.ci });
     }
     for (const t of ['outro', 'tour', 'recap', 'flow', 'report']) st.push({ t, ch: C.ci });
-    st.push({ t: 'jelly', ch: C.ci });   // 2026-12-24 사용자: 5년이 끝날 때마다 선생님께 젤리를 받거나 드린다
+    st.push({ t: 'jelly', ch: C.ci });   // 2026-12-24 사용자: 5년이 끝날 때마다 선생님께 정부 지원금(간식)을 받거나 돌려드린다
     if ((C.cases || []).length) st.push({ t: 'cases', ch: C.ci });   // 2026-12-20 사용자: 결산 보고서 다음에 뒤집힌 카드 → 눌러 보고 확인
   }
   st.push({ t: 'ending', ch: CHAPTERS.length - 1 });   // 20년 마지막 결산: 팀 목표 판정
@@ -345,7 +345,7 @@ export function secretAt(picks, goals, team, ci) {
   });
   return { pct: pctOf(p), now };
 }
-/* ── 젤리 (story/jelly.js) ── S.jelly.start 시작 젤리 · .adj 손으로 맞춘 것(잘못 셌을 때) · .rank 마지막 등수 젤리 { goal, i } · [장] = { goal: 보너스 개수, day: 그날 개수(−1도), open: 달력을 넘겼나, check: 막대를 봤나 } */
+/* ── 정부 지원금 (story/jelly.js — 코드 이름은 젤리 그대로) ── S.jelly.start 시작 지원금 · .adj 손으로 맞춘 것(잘못 셌을 때) · .rank 마지막 등수 젤리 { goal, i } · [장] = { goal: 보너스 개수, day: 그날 개수(−1도), open: 달력을 넘겼나, check: 막대를 봤나 } */
 const jellySum = (J) => Math.max(0, Object.values(J).reduce((n, x) => n + (x.goal || 0) + (x.day || 0), 0));
 /** 꽃가루: 위에서 n장이 나풀나풀 떨어지고 저절로 사라진다 (종이 밖에 있어 저장 그림에는 안 찍힌다) */
 const CONFETTI_INK = ['#C0392B', '#E09A2B', '#3F7F5A', '#3B6EA5', '#8A5BB0', '#F4EDDC'];
@@ -358,9 +358,9 @@ function confetti(host, n, wait = 0) {
   setTimeout(() => box.remove(), (wait + 5.6) * 1000);
 }
 /** 개수 + 맞추는 단추(− ＋). 저장 그림에는 단추가 안 찍힌다 */
-const jellyCount = (n) => `<span class="jl-step"><button type="button" data-step="-1" aria-label="젤리 하나 빼기" data-html2canvas-ignore${n ? '' : ' disabled'}>−</button><strong>${n}${esc(JELLY_UI.unit)}</strong><button type="button" data-step="1" aria-label="젤리 하나 더하기" data-html2canvas-ignore>+</button></span>`;
-const JELLY_INK = ['#D9534A', '#E39A2D', '#5E9E4E', '#4A86C5', '#9A62B5'];
-const jellyBean = (i, cls = '') => `<svg class="jb${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21c-1-9 2-18 9-18s10 9 9 18z" fill="${JELLY_INK[i % JELLY_INK.length]}" stroke="#2B2722" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.5 13c.3-3 1.500-5.500 3.500-6.300" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2" stroke-linecap="round"/></svg>`;
+const jellyCount = (n) => `<span class="jl-step"><button type="button" data-step="-1" aria-label="지원금 하나 빼기" data-html2canvas-ignore${n ? '' : ' disabled'}>−</button><strong>${n}${esc(JELLY_UI.unit)}</strong><button type="button" data-step="1" aria-label="지원금 하나 더하기" data-html2canvas-ignore>+</button></span>`;
+/** 지원금 동전 하나 (= 간식 1개) */
+const jellyBean = (i, cls = '') => `<svg class="jb${cls}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="#E3AE3C" stroke="#2B2722" stroke-width="1.6"/><circle cx="12" cy="12" r="7.4" fill="none" stroke="#8A6215" stroke-width="1.1"/><path d="M7.2 8.4l2.2 7.4L12 9.4l2.600 6.400 2.200-7.400M6.800 11.800h10.400" fill="none" stroke="#2B2722" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const jellyRow = (n, added = 0) => Array.from({ length: n }, (_, i) => jellyBean(i, i >= n - added ? ' new' : '')).join('');
 /** 누르고 있는 동안만 비밀 목표가 보이는 단추 (js 아래 watchPeek). ch를 주면 그 5년에 어땠는지도 */
 const peekBtn = (team, ch = null) => `<button class="sg-peek sg-btn" type="button" data-team="${team}"${ch == null ? '' : ` data-ch="${ch}"`}>${esc(SECRET_UI.peek)}</button>`;
@@ -1471,9 +1471,9 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
     el.querySelector('[data-act="next"]')?.addEventListener('click', () => { sfx('stamp'); advance(); });
   }
 
-  /* ═══════════ 젤리 시간: 결산 보고서 다음 (story/jelly.js, 2026-12-24 사용자) ═══════════
+  /* ═══════════ 정부 지원금: 결산 보고서 다음 (story/jelly.js, 2026-12-25 사용자) ═══════════
      왼쪽: 비밀 목표를 100% 이룬 팀 수로 보너스 → 할 일을 하고 「받았다」
-     오른쪽: 달력을 넘긴다 → 무슨 날 → 막대 보기 → 선 이상이면 선생님께 받고, 아니면 1개 드리기
+     오른쪽: 달력을 넘긴다 → 무슨 날 → 막대 보기 → 선 이상이면 선생님께 받고, 아니면 1개 돌려드리기
      둘 다 끝나야 다음 단추가 나온다. 한 일은 이번 판 동안 남아서 보고서를 다시 보고 와도 두 번 받지 못한다 */
   /** 잘못 셌을 때 손으로 맞추기 (0개 아래로는 안 내려간다) */
   function stepJelly(d) {
@@ -1501,6 +1501,7 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
           <div class="org">${companyMark('#2C4F6B')}<span>${esc(C1.COMPANY.name)}</span></div>
           <div class="fh-t"><span class="fh-no">${C.y1}년 ${esc(C.no)} 끝</span><h1>${esc(U.title)}</h1></div>
         </header>
+        <p class="jl-why">${sentences(U.why)}</p>
         <div class="jl-jar"></div>
         <div class="jl-two"><section class="jl-c jl-goal"></section><section class="jl-c jl-day"></section></div>
         <footer class="flow-foot report-foot">
@@ -1712,8 +1713,8 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
       .map((k) => { const p = sco.parts.find((x) => x.k === k); return { k, r: p.pts / p.max }; })
       .sort((x, y) => y.r - x.r)[0]?.k || null;
     const TT = C4.TITLE.list.find((t) => t.when({ s, line: lines, pass, debt: E.end.debt, sco, best, fakes: sco.honest.minus.filter((m) => !m.late).length }));
-    const enJelly = () => { const n = jellySum(S.jelly); return `<b>${esc(JELLY_UI.end)}</b><span class="jl-row">${jellyRow(n)}</span>${jellyCount(n)}${S.jelly.rank ? `<em>${esc(JELLY_UI.share)}</em>` : ''}`; };
-    // 다른 회사와 점수 비교 → 등수 젤리. 잘못 누르면 「다시 고르기」. 저장 그림에는 1~3등만 찍힌다
+    const enJelly = () => { const n = jellySum(S.jelly); return `<b>${esc(JELLY_UI.end)}</b><span class="jl-row">${jellyRow(n)}</span>${jellyCount(n)}${S.jelly.rank ? `<em>${esc(JELLY_UI.share)}</em>` : ''}${n ? `<p>${esc(JELLY_UI.endWhy)}</p>` : ''}`; };
+    // 다른 회사와 점수 비교 → 등수 지원금. 잘못 누르면 「다시 고르기」. 저장 그림에는 1~3등만 찍힌다
     const enRank = () => {
       const U = JELLY_UI, R = S.jelly.rank && RANKS[S.jelly.rank.i];
       if (!R) return `<div class="er-t"><b>${esc(U.rank)}</b><p>${esc(U.rankHow)}</p></div><div class="er-b">${RANKS.map((x, i) => `<button class="er-k" type="button" data-rank="${i}"><b>${esc(x.k)}</b>${x.n ? `<span>${Array.from({ length: x.n }, (_, j) => jellyBean(j)).join('')}</span>` : ''}</button>`).join('')}</div>`;
@@ -1818,7 +1819,7 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
       S = { ...fresh(), picks: picksFromCode(jump.picks) };
       const g = new URLSearchParams(location.search).get('goals');   // ?goals=0120 대표·환경·인사·재무 순서로 몇 번째 비밀 목표
       if (g) TEAM_ORDER.forEach((t, i) => { S.goals[t] = Math.min(GOALS[t].length - 1, Number(g[i]) || 0); });
-      // ?days=people0,env1,trust0,money1 장마다 무슨 날 · ?jelly=7 지금까지 모은 젤리
+      // ?days=people0,env1,trust0,env0 장마다 무슨 날 · ?jelly=7 지금까지 받은 지원금
       const q = new URLSearchParams(location.search), dy = q.get('days');
       if (dy) dy.split(',').forEach((x, i) => { const m = x.slice(0, -1); if (DAYS[m] && i < S.days.length) S.days[i] = { meter: m, i: Number(x.slice(-1)) % DAYS[m].length }; });
       if (q.get('jelly')) S.jelly = { start: { goal: Math.max(0, Number(q.get('jelly')) || 0) } };

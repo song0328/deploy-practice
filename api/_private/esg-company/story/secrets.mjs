@@ -46,7 +46,7 @@ export const pctOf = (p) => (p >= 1 ? 100 : Math.min(99, Math.round(clamp(p) * 1
 export const SECRET_UI = {
   title: '팀마다 비밀 목표가 하나씩 있다',
   how: '한 팀씩 태블릿을 들고, 우리 팀 봉투를 꾹 누른다. 손을 떼면 닫힌다.',
-  rule: '다른 팀에게는 말하지 않는다. 5년마다 이룬 팀이 많으면 젤리를 받는다.',
+  rule: '다른 팀에게는 말하지 않는다. 5년마다 이룬 팀이 많으면 정부 지원금을 받는다.',
   hold: '꾹 눌러 보기',
   seen: '봤다',
   only: '{team}만 보세요',
