@@ -18,6 +18,9 @@
     { "source": "/esg-company", "destination": "/api/enter?app=esg-company" },
     { "source": "/esg-company/", "destination": "/api/enter?app=esg-company" },
     { "source": "/esg-company/:path*", "destination": "/api/enter?app=esg-company&p=:path*" },
+    { "source": "/light-island", "destination": "/api/enter?app=light-island" },
+    { "source": "/light-island/", "destination": "/api/enter?app=light-island" },
+    { "source": "/light-island/:path*", "destination": "/api/enter?app=light-island&p=:path*" },
     { "source": "/class-admin", "destination": "/api/admin" },
     { "source": "/class-admin/", "destination": "/api/admin" }
   ]
