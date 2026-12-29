@@ -1472,7 +1472,7 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
   }
 
   /* ═══════════ 정부 지원금: 결산 보고서 다음 (story/jelly.js, 2026-12-25 사용자) ═══════════
-     왼쪽: 비밀 목표를 100% 이룬 팀 수로 보너스 → 할 일을 하고 「받았다」
+     왼쪽: 비밀 목표를 100% 이룬 팀 수로 보너스 → 크게 외치고 「받았다」나 「소리가 작아서 못 받았다」
      오른쪽: 달력을 넘긴다 → 무슨 날 → 막대 보기 → 선 이상이면 선생님께 받고, 아니면 1개 돌려드리기
      둘 다 끝나야 다음 단추가 나온다. 한 일은 이번 판 동안 남아서 보고서를 다시 보고 와도 두 번 받지 못한다 */
   /** 잘못 셌을 때 손으로 맞추기 (0개 아래로는 안 내려간다) */
@@ -1494,6 +1494,9 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
     const T = (x) => esc(fill(x, V));
     const todo = (L) => `<ol class="jl-todo">${L.map((x) => `<li>${T(x)}</li>`).join('')}</ol>`;
     const act = (key, label, done) => (done ? `<p class="jl-done"><span class="cz-box">${CHECK}</span>${esc(label)}</p>` : `<button class="fa fa-next jl-act" data-j="${key}" type="button">${esc(label)}</button>`);
+    /** 받는 칸: 「받았다」 옆에 「소리가 작아서 못 받았다」(0개). 고른 뒤에는 한 일만 남는다 */
+    const shout = (key, n, got) => (got != null ? act(key, got ? fill(U.get, { n: got }) : U.quiet, true)
+      : `<div class="jl-acts"><button class="fa jl-act" data-j="${key}0" type="button">${esc(U.quiet)}</button>${act(key, fill(U.get, { n }), false)}</div>`);
     const el = mount('jelly', 'scr-report', `
       <div class="shade"></div>
       <article class="report jl-sheet paper">
@@ -1502,6 +1505,7 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
           <div class="fh-t"><span class="fh-no">${C.y1}년 ${esc(C.no)} 끝</span><h1>${esc(U.title)}</h1></div>
         </header>
         <p class="jl-why">${sentences(U.why)}</p>
+        <p class="jl-loud">${sentences(U.loud)}</p>
         <div class="jl-jar"></div>
         <div class="jl-two"><section class="jl-c jl-goal"></section><section class="jl-c jl-day"></section></div>
         <footer class="flow-foot report-foot">
@@ -1524,7 +1528,7 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
         <div class="jl-teams">${TEAM_ORDER.map((t, i) => `<div class="jl-t t-${t}${pcts[i] === 100 ? ' ok' : ''}" style="--i:${i}"><span class="sg-seal">${sealSVG(t, { ink: INK[t], rough: 0.5, seed: 91 + i })}</span><b>${pcts[i]}%</b></div>`).join('')}</div>
         <p class="jl-k${B.jelly ? ' good' : ''}">${T(teams ? B.k : B.none || B.k)}</p>
         ${todo(lastCh_ && B.last ? B.last : B.todo)}
-        ${act('goal', B.jelly ? fill(U.get, { n: B.jelly }) : U.shout, J.goal != null)}`;
+        ${B.jelly ? shout('goal', B.jelly, J.goal) : act('goal', U.shout, J.goal != null)}`;
     };
     const drawDay = (anim) => {
       const locked = J.goal == null, give = J.day != null ? -J.day : Math.min(GIVE, total()), K = D.ok;
@@ -1533,13 +1537,13 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
         dayC.innerHTML = `<h2>${esc(U.day)}</h2><button class="jl-cal" type="button" data-j="open"${locked ? ' disabled' : ''}><i></i><b>?</b><span>${esc(U.flip)}</span></button>`;
         return;
       }
-      const done = J.day != null, got = fill(U.get, { n: K.n });
+      const done = J.day != null;
       dayC.innerHTML = `<h2>${esc(U.day)}</h2>
         <div class="jl-page"><i></i><span>${esc(D.date)}</span><b>${esc(D.k)}</b>${anim === 'flip' ? '<div class="jl-tear"><i></i><b>?</b></div>' : ''}</div>
         <p class="jl-rule">${sentences(fill(U.rule, V))}</p>
         ${J.check ? `<div class="jl-bar"><em>${METER_NAME[day.meter]}</em>${miniBar(day.meter, v, line)}<b>${v}</b><strong class="${ok ? 'ok' : 'no'}">${esc(ok ? U.over : U.under)}</strong></div>
         <div class="jl-res">${todo(ok ? K.todo : give ? D.no : [D.no[0], U.empty])}
-        ${ok ? act('day', got, done) : act('day', give ? fill(U.give, { n: give }) : U.shout, done)}</div>`
+        ${ok ? shout('day', K.n, J.day) : act('day', give ? fill(U.give, { n: give }) : U.shout, done)}</div>`
     : `<button class="fa fa-next jl-act" data-j="check" type="button">${esc(U.check)}</button>`}`;
     };
     drawJar(); drawGoal(J.goal == null); drawDay();
@@ -1556,9 +1560,9 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
       if (!b || b.disabled || performance.now() - shownAt < wait) return;
       const j = b.dataset.j;
       shownAt = performance.now(); wait = 700;
-      if (j === 'goal' && J.goal == null) {
-        J.goal = B.jelly; drawGoal(); drawDay('ready'); drawJar(B.jelly);
-        sfx('pen'); for (let i = 0; i < B.jelly; i++) sfx('jelly', { at: 0.15 + i * 0.13 });
+      if ((j === 'goal' || j === 'goal0') && J.goal == null) {
+        J.goal = j === 'goal' ? B.jelly : 0; drawGoal(); drawDay('ready'); drawJar(J.goal);
+        sfx('pen'); for (let i = 0; i < J.goal; i++) sfx('jelly', { at: 0.15 + i * 0.13 });
         see(dayC);
       } else if (j === 'open' && J.goal != null) {
         J.open = true; drawDay('flip'); sfx('flip'); see(dayC);
@@ -1566,8 +1570,8 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
         J.check = true; drawDay('check'); wait = 1800;
         sfx('whoosh'); sfx('stamp', { at: 1.15 }); if (ok) sfx('fanfare', { at: 1.35 });
         see(dayC);
-      } else if (j === 'day' && J.check && J.day == null) {
-        J.day = ok ? D.ok.n : -Math.min(GIVE, total());
+      } else if ((j === 'day' || j === 'day0') && J.check && J.day == null) {
+        J.day = j === 'day0' ? 0 : ok ? D.ok.n : -Math.min(GIVE, total());
         drawDay(); drawJar(Math.max(0, J.day));
         sfx('pen'); for (let i = 0; i < Math.abs(J.day); i++) sfx('jelly', { at: 0.15 + i * 0.13 });
         see(next);

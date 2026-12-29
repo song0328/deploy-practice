@@ -1491,3 +1491,20 @@ body:not(.scene-walk) #joy, body:not(.scene-walk) #jumpBtn, body:not(.scene-walk
 .en-jelly p { flex: 1 0 100%; font-size: 16px; line-height: 1.5; color: var(--ink); word-break: keep-all; }
 @media (min-aspect-ratio: 1/1) and (max-height: 800px) { .jl-why { margin-top: 8px; font-size: 18px; line-height: 1.4; } .jl-c { min-height: 392px; } }
 @media (max-aspect-ratio: 1/1) { .jl-why { font-size: 17px; } }
+
+/* 크게 외치기 (2026-12-29 사용자: 강사 자리까지 들리게, 작으면 지원금 없음) */
+.jl-loud { flex: none; margin-top: 4px; font-size: 19px; font-weight: 700; line-height: 1.5; color: var(--inju); word-break: keep-all; }
+.jl-loud .sent { display: inline-block; }
+.jl-acts { margin-top: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.jl-acts .jl-act { margin-top: 0; padding: 0 16px; }
+.jl-res > .jl-acts { margin-top: auto; }
+@media (min-aspect-ratio: 1/1) and (max-height: 800px) { .jl-loud { margin-top: 1px; font-size: 18px; line-height: 1.4; } }
+@media (max-aspect-ratio: 1/1) { .jl-loud { font-size: 17px; } .jl-acts { padding-top: 14px; } }
+@media (max-aspect-ratio: 1/1) and (min-width: 700px) {
+  .jl-why { margin-top: 8px; } .jl-loud { margin-top: 0; }
+  .jl-jar, .jl-two { margin-top: 8px; } .jl-two { gap: 12px; }
+  .jl-c { padding: 9px 15px 12px; } .jl-k, .jl-rule { margin-top: 9px; } .jl-todo { margin-top: 6px; } .jl-teams { margin-top: 8px; }
+  .jl-bar, .jl-act, .jl-done { margin-top: 10px; } .jl-acts { padding-top: 8px; }
+  .jl-sheet .report-foot { margin-top: 10px; }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 720px) { .jl-c { padding-top: 7px; padding-bottom: 9px; } .jl-rule { margin-top: 9px; } .jl-bar { margin-top: 6px; } .jl-todo { margin-top: 5px; } .jl-acts { padding-top: 6px; } }
