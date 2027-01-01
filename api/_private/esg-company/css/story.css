@@ -1508,3 +1508,40 @@ body:not(.scene-walk) #joy, body:not(.scene-walk) #jumpBtn, body:not(.scene-walk
   .jl-sheet .report-foot { margin-top: 10px; }
 }
 @media (min-aspect-ratio: 1/1) and (max-height: 720px) { .jl-c { padding-top: 7px; padding-bottom: 9px; } .jl-rule { margin-top: 9px; } .jl-bar { margin-top: 6px; } .jl-todo { margin-top: 5px; } .jl-acts { padding-top: 6px; } }
+
+/* 한 장 보고서 (2027-01-01 사용자: 다 같이 보는 보고서가 너무 길다). .short 면 꼭 볼 것만 — 「자세히 보기」로 편다 */
+.report.short :is(.xtra, .rp-lists, .ri-news, .rp-ch p, .tr-s, .rp-ahead, .rp-compare, .en-goal, .en-line, .en-lessons, .rp-sec h2 > span, .es-g p, .es-y) { display: none; }
+.report.short .rp-sec h2 { font-size: 20px; }
+.report.short .rp-tbl th, .report.short .rp-tbl td { font-size: 17px; padding: 9px 7px; }
+.report.short .rp-tbl td b { font-size: 18px; }
+.report.short .ch-h b { font-size: 19px; }
+.report.short .ch-fx { margin-top: 3px; font-size: 16px; }
+.report.short .ess { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 26px; }
+@media (max-aspect-ratio: 1/1) { .report.short .ess { grid-template-columns: minmax(0, 1fr); } .report.short .rp-tbl th, .report.short .rp-tbl td { font-size: 15px; padding: 7px 4px; } }
+.report.short .es { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 0 10px; padding: 6px 0; border-bottom: 0; }
+.report.short .es-seal { grid-row: 1 / span 2; }
+.report.short .es-g b { font-size: 16px; line-height: 1.35; word-break: keep-all; }
+.report.short .es-v { grid-column: 2; justify-self: start; text-align: left; white-space: nowrap; }
+.report.short .en-title { margin-top: 10px; padding: 8px 18px; }
+.report.short .en-rank, .report.short .en-jelly { margin-top: 9px; padding-top: 8px; padding-bottom: 8px; }
+.report.short.ending .rp-grid { margin-top: 8px; gap: 9px 26px; }
+@media (min-aspect-ratio: 1/1) {
+  .report.short .ess { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 16px; }
+  .report.short .et-why { width: auto; flex: 0 1 auto; }
+  .report.short .en-jelly { gap: 2px 14px; }
+  .report.short .en-jelly p { order: 1; flex: 1 1 60%; }
+  .report.short .en-jelly em { order: 2; }
+  .report.short .en-jelly .jb { width: 21px; height: 21px; }
+  .report.short .en-jelly .jl-row { min-height: 21px; }
+  .report.short.ending .report-foot { margin-top: 6px; }
+  .report.short.ending .rp-grid { margin-top: 5px; gap: 6px 26px; }
+  .report.short.ending .rp-sec h2 { padding-bottom: 4px; }
+}
+@media (max-aspect-ratio: 1/1) and (min-width: 700px) {
+  .report.short .rp-ch { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .report.short .ess { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .report.short .er-k { flex: 1 1 20%; }
+}
+/* 할 일이 한 줄뿐이면 번호 없이 가운데로 */
+.jl-todo li:only-child { padding-left: 0; text-align: center; }
+.jl-todo li:only-child::before { display: none; }

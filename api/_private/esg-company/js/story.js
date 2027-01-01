@@ -87,8 +87,12 @@ const ARROW = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11.
 const nextBtn = (cls = '') => `<button class="next ${cls}" type="button"><span>다음</span>${ARROW}</button>`;
 const PEN = '#2A3A86';                  // 볼펜 잉크(고른 줄 동그라미, 흐름도 선)
 
-/* ── 진행 순서: 역할 → 비밀 목표 → 장마다 [시작 → (넘겨 주세요 → 결재) × 4 → 끝 연도 → 둘러보기 → 사진대지 → 결재 대장 → 결산 보고서 → 정부 지원금 → 진짜 세상에서는(실제 사례 카드)] ── */
-function buildSteps() {
+/* 2027-01-01 사용자(학교에서 돌려 본 뒤): "한명씩 태블릿을 전달하는 형식이잖아. 그러다 보니 전체적으로 봐야하는 보고서 부분이 너무 길어져서 실제사례같은 것은 빼고 전체적으로 같이 보는 장면을 줄여야할것 같아"
+   → 장 끝에 다 같이 보는 화면: 끝 연도 → 둘러보기(두 곳) → 한 장 보고서 → 정부 지원금. 사진대지·결재 대장·실제 사례는 ?full 로만(예전 긴 판 — 검사와, 다시 켤 때를 위해) */
+const FULL = typeof location !== 'undefined' && new URLSearchParams(location.search).has('full');
+const TOUR_MAX = 2;
+/* ── 진행 순서(긴 판): 역할 → 비밀 목표 → 장마다 [시작 → (넘겨 주세요 → 결재) × 4 → 끝 연도 → 둘러보기 → 사진대지 → 결재 대장 → 결산 보고서 → 정부 지원금 → 진짜 세상에서는(실제 사례 카드)] ── */
+export function buildSteps(full = FULL) {
   const st = [{ t: 'roles', ch: 0 }, { t: 'secret', ch: 0 }];   // secret: 팀마다 비밀 목표 봉투 (2026-12-21 사용자)
   for (const C of CHAPTERS) {
     st.push({ t: 'intro', ch: C.ci });
@@ -101,9 +105,9 @@ function buildSteps() {
       st.push({ t: 'handoff', team: d.role, di, ch: C.ci });
       st.push({ t: 'decide', team: d.role, di, ch: C.ci });
     }
-    for (const t of ['outro', 'tour', 'recap', 'flow', 'report']) st.push({ t, ch: C.ci });
+    for (const t of full ? ['outro', 'tour', 'recap', 'flow', 'report'] : ['outro', 'tour', 'report']) st.push({ t, ch: C.ci });
     st.push({ t: 'jelly', ch: C.ci });   // 2026-12-24 사용자: 5년이 끝날 때마다 선생님께 정부 지원금(간식)을 받거나 돌려드린다
-    if ((C.cases || []).length) st.push({ t: 'cases', ch: C.ci });   // 2026-12-20 사용자: 결산 보고서 다음에 뒤집힌 카드 → 눌러 보고 확인
+    if (full && (C.cases || []).length) st.push({ t: 'cases', ch: C.ci });   // 2026-12-20 사용자: 결산 보고서 다음에 뒤집힌 카드 → 눌러 보고 확인
   }
   st.push({ t: 'ending', ch: CHAPTERS.length - 1 });   // 20년 마지막 결산: 팀 목표 판정
   return st;
@@ -325,6 +329,12 @@ export function tourOf(picks, ci = 0) {
     return { p, part, v: fin[p.layer], c, why };
   });
 }
+/** 짧은 둘러보기: 달라진 곳 가운데 두 곳. 눈에 보이는 곳(막대로 바뀌는 광장 말고) 먼저, 여러 결정이 모인 곳 먼저. 도는 차례는 그대로 */
+export function tourPick(stops, max = TOUR_MAX) {
+  const score = (x) => (x.c.meter ? 0 : 10) + x.why.length;
+  const keep = new Set([...stops].sort((a, b) => score(b) - score(a)).slice(0, max));
+  return stops.filter((x) => keep.has(x));
+}
 /** 둘러보기 쪽지 한 줄: "인사팀의 「밝히고 고치기」 결정" (2026-12-06 사용자: "골라서로 말고 명사로 끝내자") */
 export const tourLine = (team, o) => TOUR.line.replace('{team}', ROLES[team]).replace('{opt}', o.short);
 /** 추천 도장 자리: 결정마다 팀마다 (2장에도 대표 앞 추천이 있다) */
@@ -529,6 +539,7 @@ async function drawPaper(paper) {
         .report.ending .report-foot { display: none !important; }
         .report.ending .en-verdict { transform: rotate(-1.2deg) !important; }`;
       doc.head.appendChild(st);
+      doc.querySelector('.report.ending')?.classList.remove('short');   // 저장 그림에는 자세한 내용까지
     },
   });
 }
@@ -1150,7 +1161,7 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
   function showTour(st) {
     const C = CHAPTERS[st.ch], TR = C.tour;
     const base = worldEndOf(S.picks, st.ch - 1);               // 이 장 처음 모습 (1장은 2027년, 2장은 1장 끝)
-    const stops = tourOf(S.picks, st.ch);
+    const stops = FULL ? tourOf(S.picks, st.ch) : tourPick(tourOf(S.picks, st.ch));
     const { s } = computeState(S.picks, st.ch);
     const dots = stops.length > 1 ? `<span class="tw-dots">${stops.map(() => '<i></i>').join('')}</span>` : '';
     const el = mount('tour', '', `
@@ -1328,6 +1339,17 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
     el.querySelector('[data-act="next"]').addEventListener('click', () => { sfx('tap'); advance(); });
   }
 
+  /** 한 장 보고서 ↔ 자세히 보기 (누를 때만 길어진다) */
+  const MORE_BTN = '<button class="fa" data-act="more" type="button">자세히 보기</button>';
+  function watchMore(el) {
+    const b = el.querySelector('[data-act="more"]'), P = el.querySelector('.report');
+    b?.addEventListener('click', () => {
+      sfx('tap');
+      b.textContent = P.classList.toggle('short') ? '자세히 보기' : '짧게 보기';
+      P.scrollTop = 0;
+    });
+  }
+
   /* ═══════════ 결산 보고서: 장 끝마다 (2026-12-10 사용자) ═══════════
      "회사의 결정으로 어떤 내용이 바뀌고, 시작과 5년 이후의 자산의 변화, 회사 이미지 등 esg 요소를 넣은 보고서"
      ① 회사 돈과 재산: 장 처음 ↔ 장 끝 (통장·빌린 돈·이자·해마다 남는 돈·새 설비·갚아야 할 일)
@@ -1341,7 +1363,7 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
     const s0 = computeState(S.picks, st.ch - 1).s, { s, f } = computeState(S.picks, st.ch);
     const final = worldEndOf(S.picks, st.ch);
     const yStart = C.y0, yEnd = C.y1;
-    if (!E) { go(STEPS.findIndex((x) => x.t === 'flow' && x.ch === st.ch)); return; }
+    if (!E) { go(STEPS.findIndex((x) => x.t === 'outro' && x.ch === st.ch)); return; }
     const a = E.start, b = E.end;
     const delta = (x, y, good = 1) => {
       const d = y - x;
@@ -1354,7 +1376,7 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
       ['빌린 돈', won(a.debt), won(b.debt), delta(a.debt, b.debt, -1)],
       ['1년 이자', won(CASH.interest + a.extra), won(CASH.interest + b.extra), delta(CASH.interest + a.extra, CASH.interest + b.extra, -1)],
       ['보통 해에 남는 돈', won(a.yearly), won(b.yearly), delta(a.yearly, b.yearly)],
-    ].map(([k, x, y, d]) => `<tr><th scope="row">${k}</th><td>${x}</td><td><b>${y}</b></td><td>${d}</td></tr>`).join('');
+    ].map(([k, x, y, d]) => `<tr${k === '1년 이자' ? ' class="xtra"' : ''}><th scope="row">${k}</th><td>${x}</td><td><b>${y}</b></td><td>${d}</td></tr>`).join('');
     const assetList = newAssets.length
       ? newAssets.map((x) => `<li><span>${esc(x.k)}</span><b>${won(x.won)}</b></li>`).join('')
       : '<li class="none">새로 들인 설비가 없다</li>';
@@ -1422,7 +1444,7 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
     }
     const el = mount('report', '', `
       <div class="shade"></div>
-      <article class="report paper">
+      <article class="report paper${FULL ? '' : ' short'}">
         <header class="flow-head">
           <div class="org">${companyMark('#2C4F6B')}<span>ML 제철</span></div>
           <div class="fh-t"><span class="fh-no">${esc(C.no)} 결산 보고서</span><h1>${yStart}년과 ${yEnd}년, 무엇이 달라졌나</h1></div>
@@ -1460,6 +1482,7 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
         </div>
         <footer class="flow-foot report-foot">
           <div class="flow-acts">
+ ${FULL ? '' : MORE_BTN}
             <button class="fa" data-act="home" type="button">처음으로</button>
             <button class="fa fa-next" data-act="next" type="button">${STEPS[S.step + 1]?.t === 'jelly' ? esc(JELLY_UI.button) : nextC ? `${esc(nextC.no)} 시작` : esc(C.ending.button)} ${ARROW}</button>
           </div>
@@ -1467,13 +1490,14 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
       </article>`);
     requestAnimationFrame(() => el.classList.add('drawn'));
     sfx('paper');
+    watchMore(el);
     el.querySelector('[data-act="home"]').addEventListener('click', () => { sfx('tap'); showTitle(); });
     el.querySelector('[data-act="next"]')?.addEventListener('click', () => { sfx('stamp'); advance(); });
   }
 
   /* ═══════════ 정부 지원금: 결산 보고서 다음 (story/jelly.js, 2026-12-25 사용자) ═══════════
-     왼쪽: 비밀 목표를 100% 이룬 팀 수로 보너스 → 크게 외치고 「받았다」나 「소리가 작아서 못 받았다」
-     오른쪽: 달력을 넘긴다 → 무슨 날 → 막대 보기 → 선 이상이면 선생님께 받고, 아니면 1개 돌려드리기
+     왼쪽: 비밀 목표를 100% 이룬 팀 수로 보너스(활동 없이 받는다, 0개면 누를 것 없음)
+     오른쪽: 달력을 넘긴다 → 무슨 날 → 막대 보기 → 다 같이 하는 활동 하나 → 선 이상이면 「받았다」나 「이번에는 못 받았다」, 아니면 1개 돌려드리기
      둘 다 끝나야 다음 단추가 나온다. 한 일은 이번 판 동안 남아서 보고서를 다시 보고 와도 두 번 받지 못한다 */
   /** 잘못 셌을 때 손으로 맞추기 (0개 아래로는 안 내려간다) */
   function stepJelly(d) {
@@ -1483,7 +1507,7 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
   }
   function showJelly(st) {
     const C = CHAPTERS[st.ch], E = money(S.picks).ends[st.ch], U = JELLY_UI;
-    if (!E) { go(STEPS.findIndex((x) => x.t === 'flow' && x.ch === st.ch)); return; }
+    if (!E) { go(STEPS.findIndex((x) => x.t === 'outro' && x.ch === st.ch)); return; }
     setScene('title', () => [0.5, 0.5]);
     S.jelly[st.ch] = S.jelly[st.ch] || {};
     const J = S.jelly[st.ch], day = S.days[st.ch], D = DAYS[day.meter][day.i];
@@ -1511,7 +1535,7 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
         <footer class="flow-foot report-foot">
           <div class="flow-acts">
             <button class="fa" data-act="report" type="button">${esc(CASES_UI.report)}</button>
-            <button class="fa fa-next" data-act="next" type="button" hidden>${STEPS[S.step + 1]?.t === 'cases' ? esc(CASES_UI.button) : esc(C.ending ? C.ending.button : U.button)} ${ARROW}</button>
+            <button class="fa fa-next" data-act="next" type="button" hidden>${STEPS[S.step + 1]?.t === 'cases' ? esc(CASES_UI.button) : esc(C.ending ? C.ending.button : `${CHAPTERS[st.ch + 1].no} 시작`)} ${ARROW}</button>
           </div>
         </footer>
       </article>`);
@@ -1528,7 +1552,7 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
         <div class="jl-teams">${TEAM_ORDER.map((t, i) => `<div class="jl-t t-${t}${pcts[i] === 100 ? ' ok' : ''}" style="--i:${i}"><span class="sg-seal">${sealSVG(t, { ink: INK[t], rough: 0.5, seed: 91 + i })}</span><b>${pcts[i]}%</b></div>`).join('')}</div>
         <p class="jl-k${B.jelly ? ' good' : ''}">${T(teams ? B.k : B.none || B.k)}</p>
         ${todo(lastCh_ && B.last ? B.last : B.todo)}
-        ${B.jelly ? shout('goal', B.jelly, J.goal) : act('goal', U.shout, J.goal != null)}`;
+        ${B.jelly ? act('goal', fill(U.get, { n: B.jelly }), J.goal != null) : ''}`;
     };
     const drawDay = (anim) => {
       const locked = J.goal == null, give = J.day != null ? -J.day : Math.min(GIVE, total()), K = D.ok;
@@ -1546,10 +1570,12 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
         ${ok ? shout('day', K.n, J.day) : act('day', give ? fill(U.give, { n: give }) : U.shout, done)}</div>`
     : `<button class="fa fa-next jl-act" data-j="check" type="button">${esc(U.check)}</button>`}`;
     };
-    drawJar(); drawGoal(J.goal == null); drawDay();
+    const first = J.goal == null;
+    if (!B.jelly) J.goal = 0;                                          // 받을 것이 없으면 누를 것도 없이 바로 달력으로
+    drawJar(); drawGoal(first); drawDay(first && !B.jelly ? 'ready' : undefined);
     requestAnimationFrame(() => el.classList.add('drawn'));
     sfx('paper');
-    if (J.goal == null) { TEAM_ORDER.forEach((_, i) => sfx('stamp', { at: 0.5 + i * 0.3 })); if (teams === 4) sfx('fanfare', { at: 1.8 }); wait = 1700; }
+    if (first) { TEAM_ORDER.forEach((_, i) => sfx('stamp', { at: 0.5 + i * 0.3 })); if (teams === 4) sfx('fanfare', { at: 1.8 }); wait = 1700; }
     const see = (n) => { const r = n.getBoundingClientRect(), R = n.closest('.report').getBoundingClientRect(); if (r.bottom > R.bottom || r.top < R.top) n.scrollIntoView({ block: 'nearest' }); };
     jar.addEventListener('click', (e) => {
       const b = e.target.closest('[data-step]');
@@ -1560,8 +1586,8 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
       if (!b || b.disabled || performance.now() - shownAt < wait) return;
       const j = b.dataset.j;
       shownAt = performance.now(); wait = 700;
-      if ((j === 'goal' || j === 'goal0') && J.goal == null) {
-        J.goal = j === 'goal' ? B.jelly : 0; drawGoal(); drawDay('ready'); drawJar(J.goal);
+      if (j === 'goal' && J.goal == null) {
+        J.goal = B.jelly; drawGoal(); drawDay('ready'); drawJar(J.goal);
         sfx('pen'); for (let i = 0; i < J.goal; i++) sfx('jelly', { at: 0.15 + i * 0.13 });
         see(dayC);
       } else if (j === 'open' && J.goal != null) {
@@ -1682,7 +1708,7 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
   function showEnding(st) {
     const C = CHAPTERS[st.ch], EN = C.ending;
     const M = money(S.picks), E = M.ends[st.ch];
-    if (!E) { go(STEPS.findIndex((x) => x.t === 'flow' && x.ch === st.ch)); return; }
+    if (!E) { go(STEPS.findIndex((x) => x.t === 'outro' && x.ch === st.ch)); return; }
     setScene('title', () => [0.5, 0.5]);
     const { s } = computeState(S.picks, st.ch);
     const okOf = (k) => s[k] >= TEAM_GOAL.lines[k];
@@ -1739,7 +1765,7 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
     }).join('');
     const el = mount('ending', 'scr-report', `
       <div class="shade"></div>
-      <article class="report ending paper">
+      <article class="report ending paper${FULL ? '' : ' short'}">
         <header class="flow-head">
           <div class="org">${companyMark('#2C4F6B')}<span>ML 제철</span></div>
           <div class="fh-t"><span class="fh-no">${esc(EN.no)}</span><h1>${esc(EN.title)}</h1></div>
@@ -1782,7 +1808,7 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
         </div>
         <footer class="flow-foot report-foot">
           <div class="flow-acts">
-            <button class="fa" data-act="report" type="button">결산 보고서 다시 보기</button>
+            ${FULL ? '<button class="fa" data-act="report" type="button">결산 보고서 다시 보기</button>' : MORE_BTN}
             <button class="fa fa-png" data-act="png" type="button">그림으로 저장</button>
             <button class="fa fa-next" data-act="home" type="button">처음으로 ${ARROW}</button>
           </div>
@@ -1791,7 +1817,8 @@ export function createStory({ ui, setScene, world = () => ({}), placeOf = () => 
     requestAnimationFrame(() => el.classList.add('drawn'));
     sfx('paper'); sfx('stamp', { at: 0.9 });
     if (!S.jelly.rank) { confetti(el, 46, 0.5); sfx('fanfare', { at: 1.2 }); }   // 점수가 나올 때 꽃가루 (등수를 고른 뒤 다시 보면 안 뿌린다)
-    el.querySelector('[data-act="report"]').addEventListener('click', () => { sfx('tap'); go(STEPS.findIndex((x) => x.t === 'report' && x.ch === st.ch)); });
+    el.querySelector('[data-act="report"]')?.addEventListener('click', () => { sfx('tap'); go(STEPS.findIndex((x) => x.t === 'report' && x.ch === st.ch)); });
+    watchMore(el);
     el.querySelector('[data-act="home"]').addEventListener('click', () => { sfx('tap'); showTitle(); });
     const pngBtn = el.querySelector('[data-act="png"]');
     const ej = el.querySelector('.en-jelly');
